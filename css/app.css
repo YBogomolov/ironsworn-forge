@@ -30,7 +30,7 @@ main{display:grid;grid-template-columns:230px minmax(340px,1fr) 470px;gap:16px;p
 .btns{display:flex;flex-wrap:wrap;gap:6px}
 #deck .btns{padding:8px 4px 4px}
 h2{font-size:15px;margin:20px 0 6px}h2:first-child{margin-top:0}
-label.f{display:block;font-size:14px;font-weight:600;margin-bottom:10px}label.f input,label.f select{margin-top:3px;font-weight:400}
+label.f{display:block;font-size:14px;font-weight:600;margin-bottom:10px}label.f input,label.f select,label.f textarea{margin-top:3px;font-weight:400}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ab{border-top:1px solid var(--line);padding:12px 0}
 .ab .btns{margin-bottom:7px;align-items:center}.ab .btns button{padding:3px 9px;min-width:32px}.ab .btns label{margin-right:auto}
@@ -61,6 +61,7 @@ dialog .list{overflow:auto;padding:12px;flex:1}
 .tab button{padding:5px 0}.tab input.long{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
 .warn{color:var(--hot);font-size:14px;margin:6px 0 0}.warn:empty{display:none}
 #modes{display:flex;gap:2px;padding:2px;margin-right:8px;background:#2b2b2c;border-radius:7px}
+input[type=color]{display:block;width:70px;height:36px;padding:2px;background:var(--panel);border:1px solid var(--line);border-radius:5px}
 #modes a{padding:5px 14px;border-radius:5px;color:#fff;text-decoration:none}
 #modes a:hover{background:#565558}#modes a[aria-current]{background:#fff;color:#231f20;font-weight:600}
 header :focus-visible{outline-color:#fff}
@@ -75,5 +76,6 @@ footer{max-width:1500px;margin:auto;padding:4px 30px 24px;font-size:13px;color:v
 .sheet>.card,.sheet>svg,.sheet>p{position:absolute}
 .sheet.asset>p{margin:0;bottom:15pt;left:30pt;right:30pt;font:6pt/7.5pt "Asset Text",serif;color:#231f20;text-align:center}
 .sheet.delve>p{margin:0;bottom:20pt;left:110pt;right:110pt;font:6pt/7.5pt "Asset Text",serif;color:#231f20;text-align:center}
+.sheet.starforged>p,.sheet.isles>p{margin:0;bottom:15pt;left:30pt;right:30pt;font:6pt/7.5pt "Star Text","Star Text Sub",sans-serif;color:#231f20;text-align:center}
 .sheet>p span{background:#fff;padding:0 3pt}
 @media print{:root{color-scheme:light}body{background:#fff}body>*:not(#sheets){display:none!important}#sheets{display:block}}

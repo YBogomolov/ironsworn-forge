@@ -2,7 +2,7 @@
    A mode (mode-*.js) supplies the card format: data model, rendering, form and sheet layout. */
 'use strict';
 /* ================= Modes ================= */
-const MODES=[AssetMode,DelveMode];
+const MODES=[AssetMode,DelveMode,StarMode,IslesMode];
 let M,D,cur=0,hist=[],hp=0,ht;                  // the active mode, its deck, the selected card and the history
 const card=()=>D.cards[cur];
 function load(m){
@@ -12,6 +12,7 @@ function load(m){
  document.body.dataset.mode=m.id;
  for(const a of document.querySelectorAll('#modes a'))a.hash==='#'+m.hash?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  $('#qI').value=$('#qT').value='';$('#qI').placeholder=`Search game-icons.net, for example: ${m.iconHint}`;$('#qT').placeholder=m.templateHint;
+ if(m.types)$('#types').innerHTML=m.types.map(t=>`<option>${t}`).join('');
  $('#chips').innerHTML=m.chips.map(c=>`<button>${c}</button>`).join('');
  document.title=`${m.name} · Ironsworn Forge`;
  try{localStorage.setItem('ironsworn-forge-mode',m.id)}catch{}}
@@ -19,7 +20,7 @@ function setMode(m){
  if(m===M)return;
  commit();M.session={D,cur,hist,hp};
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
- load(m);fontBar();all()}
+ load(m);fontBar();all();loadSubs()}
 const fromHash=()=>MODES.find(m=>'#'+m.hash===location.hash);
 addEventListener('hashchange',()=>{const m=fromHash();if(m)setMode(m)});
 
@@ -37,7 +38,12 @@ const FONTS=[
  ['Asset Text',{style:'italic'},'Minion Pro Italic',['MinionPro-It','Minion Pro Italic'],/minion.*pro.*it(?!.*bold)/i],
  ['Asset Text',{weight:'700'},'Minion Pro Bold',['MinionPro-Bold','Minion Pro Bold'],/minion.*pro.*bold(?!.*(it|cond|disp|capt|subh))/i],
  ['Asset Title',{},'Modesto Poster',['ModestoPoster-Regular','Modesto Poster','Modesto Poster Regular'],/modesto.*poster/i],
- ['Asset Track',{},'Modesto Expanded',['ModestoExpanded-Regular','Modesto Expanded Regular','Modesto Expanded'],/modesto.*expanded/i]];
+ ['Asset Track',{},'Modesto Expanded',['ModestoExpanded-Regular','Modesto Expanded Regular','Modesto Expanded'],/modesto.*expanded/i],
+ ['Star Text',{},'Proxima Nova Condensed',['ProximaNovaCond-Regular','ProximaNovaCondensed-Regular','Proxima Nova Cond Regular','Proxima Nova Condensed Regular','Proxima Nova Condensed','Proxima Nova Cond'],/proxima.*cond(?!.*(bold|bld|it|semi|light|thin|med|black))/i,'9pt "Star Text Sub"'],
+ ['Star Text',{style:'italic'},'Proxima Nova Condensed Italic',['ProximaNovaCond-RegularIt','ProximaNovaCondensed-RegularItalic','Proxima Nova Cond Regular It','Proxima Nova Cond It','Proxima Nova Condensed Italic'],/proxima.*cond(?!.*(bold|bld|semi|light|thin|med|black)).*it/i,'italic 9pt "Star Text Sub"'],
+ ['Star Text',{weight:'700'},'Proxima Nova Condensed Bold',['ProximaNovaCond-Bold','ProximaNovaCondensed-Bold','Proxima Nova Cond Bold','Proxima Nova Condensed Bold'],/proxima.*cond.*bold(?!.*it)(?<!semi.?bold)/i,'bold 9pt "Star Text Sub"'],
+ ['Star Title',{},'Poster Gothic Round Heavy',['PosterGothicRoundATF-Heavy','Poster Gothic Round ATF Heavy'],/poster.*gothic.*round(?!.*cond).*heavy/i,'9pt "Star Title Sub"'],
+ ['Star Label',{},'Poster Gothic Round Bold',['PosterGothicRoundATF-Bold','Poster Gothic Round ATF Bold'],/poster.*gothic.*round(?!.*cond).*bold/i,'9pt "Star Label Sub"']];
 const FKEY=SHARED+'-font-';let missing=[];
 async function loadFonts(){
  const miss=[];
@@ -47,11 +53,18 @@ async function loadFonts(){
   srcs.push(...loc.map(l=>`local("${l}")`));
   for(const s of srcs){try{const f=new FontFace(fam,s,desc);await f.load();document.fonts.add(f);ok=true;break}catch{}}
   if(!ok)miss.push(label)}
- missing=miss;for(const m of MODES)m.calibrate();fontBar();all()}
+ missing=miss;for(const m of MODES)m.calibrate();fontBar();all();await loadSubs()}
+async function loadSubs(){ // the free substitutes of the missing fonts, only for the mode that uses them. Then measure and draw again
+ const need=FONTS.filter(f=>f[5]&&missing.includes(f[2])&&M.fonts.includes(f[2])&&!document.fonts.check(f[5]));if(!need.length)return;
+ const m=M;await Promise.race([Promise.allSettled(need.map(f=>document.fonts.load(f[5]))),new Promise(r=>setTimeout(r,8000))]);
+ if(M===m){m.calibrate();if($('#stage .back'))showBack();else draw()}}
 function fontBar(){ // each mode asks only for the fonts that its cards use
  const miss=missing.filter(l=>M.fonts.includes(l));
  const b=$('#fontbar');b.hidden=!miss.length;
- if(miss.length){const only=miss.length===1&&miss[0]==='Minion Pro Bold';
+ if(miss.length&&miss.every(l=>FONTS.find(f=>f[2]===l)[5])){
+  b.innerHTML=`<b>Fonts not found: ${esc(miss.join(', '))}.</b> The cards use similar free fonts instead. For an exact match, install the fonts and reload, or <button>Load the font files</button>`;
+  $('button',b).onclick=()=>$('#fontFile').click()}
+ else if(miss.length){const only=miss.length===1&&miss[0]==='Minion Pro Bold';
   b.innerHTML=only?`<b>Minion Pro Bold is not installed.</b> The browser thickens the regular style for ability names. For an exact match, install the bold style and reload, or <button>Load the font file</button>`
    :`<b>Fonts not found: ${esc(miss.join(', '))}.</b> Use Chrome or Edge, because Safari hides the fonts that you install. As an alternative, <button>Load the font files</button>`;
   $('button',b).onclick=()=>$('#fontFile').click()}}
@@ -174,7 +187,7 @@ async function listI(max=120){
  L.innerHTML=(own.length?`<h3>My icons <button id="clr">Remove all my icons</button></h3>`+own.map(([m,i])=>`<button class="ic" data-m="${i}" title="${esc(m.name)}"><svg viewBox="-90 -90 692 692">${iconInner(m)}</svg>${esc(m.name)}</button>`).join('')+'<h3>game-icons.net</h3>':'')+
   r.slice(0,max).map(([a,n])=>`<button class="ic" data-r="${a}/${n}" title="${n} by ${AUTH(a)}"><span><img src="${LIB.file(a+'/'+n)}" alt="" loading="lazy" width="42" height="42"></span>${n.replace(/-/g,' ')}</button>`).join('')+(r.length>max?`<button id="more">Show more of ${r.length}</button>`:'')+(note?`<p class="note">${note}</p>`:'');
  if(max===120)L.scrollTop=0;const m=$('#more');if(m)m.onclick=()=>listI(max+240);
- const c=$('#clr');if(c)c.onclick=()=>{MINE=[];saveMine();listI();$('#msgI').textContent='Your icons are removed from this list, for both modes. Cards that use them do not change.'}}
+ const c=$('#clr');if(c)c.onclick=()=>{MINE=[];saveMine();listI();$('#msgI').textContent='Your icons are removed from this list, for all modes. Cards that use them do not change.'}}
 $('#qI').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(listI,200)};
 $('#dlgI .list').onclick=e=>{const b=e.target.closest('[data-r],[data-m]');if(!b)return;
  const r=b.dataset.r,m=r?null:MINE[b.dataset.m];$('#dlgI').close();
@@ -272,7 +285,7 @@ let append=false;                               // what to do with the chosen fi
 $('#open').onclick=()=>{append=false;$('#file').click()};
 $('#append').onclick=()=>{append=true;$('#file').click()};
 $('#file').onchange=async e=>{const f=e.target.files[0],add=append;e.target.value='';if(!f)return;
- try{const d=JSON.parse(await f.text()),m=modeOf(d),n=m.norm(d);
+ try{const d=JSON.parse(await f.text()),m=add&&M.accepts?.(d)?M:modeOf(d),n=m.norm(d);
   if(add&&!d.cards.length)throw Error('The file has no cards.');
   if(m!==M){setMode(m);location.hash=m.hash} // a deck opens in its own mode
   commit();

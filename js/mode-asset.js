@@ -35,15 +35,9 @@ function calibrate(){
 /* ================= Text markup ================= */
 const MOVES=['Face Danger','Secure an Advantage','Gather Information','Heal','Resupply','Make Camp','Undertake a Journey','Reach Your Destination','Compel','Sojourn','Draw the Circle','Forge a Bond','Test Your Bond','Aid Your Ally','Write Your Epilogue','Enter the Fray','Strike','Clash','Turn the Tide','End the Fight','Battle','Companion Endure Harm','Endure Harm','Face Death','Endure Stress','Face Desolation','Out of Supply','Face a Setback','Swear an Iron Vow','Reach a Milestone','Fulfill Your Vow','Forsake Your Vow','Advance','Pay the Price','Ask the Oracle','Check Your Gear'];
 let moveRe=null;
-function buildMoves(){
- const l=[...MOVES,...String(D.moves||'').split(/[\n,]/).map(s=>s.trim()).filter(Boolean)].sort((a,b)=>b.length-a.length);
- const q=s=>esc(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const many=l.filter(s=>/\s/.test(s)).map(q),one=l.filter(s=>!/\s/.test(s)).map(q);
- // A one-word move counts only after a lower-case word or comma, so that "Strike" at the start of a sentence stays roman.
- moveRe=new RegExp(`\\b(?:${many.join('|')})\\b|(?<=[a-z,)*] )(?:${one.join('|')})\\b(?! [A-Z])`,'g')}
+function buildMoves(){moveRe=moveRegex(MOVES,D.moves)}
 function inline(s){
- s=String(s).replace(/(^|[\s(\[“])"/g,'$1“').replace(/"/g,'”').replace(/(^|[\s(\[“])'/g,'$1‘').replace(/'/g,'’');
- s=esc(s);
+ s=esc(curly(s));
  return s.split(/(\*\*.+?\*\*|\*.+?\*)/g).map(t=>
   /^\*\*.+\*\*$/.test(t)?`<b>${t.slice(2,-2)}</b>`:/^\*.+\*$/.test(t)?`<em>${t.slice(1,-1)}</em>`:
   D.autoMoves?t.replace(moveRe,'<em>$&</em>'):t).join('')}
@@ -148,9 +142,9 @@ function form(){
    ta.focus();ta.setRangeText(ins,k==='b'||k==='i'?s:sel?s:z,z,'end');ta.dispatchEvent(new Event('input'))}}}
 
 return{
- id:'asset',hash:'assets',name:'Assets',key:'asset-forge-v1',START,norm,blank,calibrate,render,renderBack,fitText,form,before:buildMoves,
+ id:'asset',hash:'assets',name:'Ironsworn',key:'asset-forge-v1',START,norm,blank,calibrate,render,renderBack,fitText,form,before:buildMoves,
  fonts:['Minion Pro','Minion Pro Italic','Minion Pro Bold','Modesto Poster','Modesto Expanded'],
- w:180,h:252,zoom:1.7,
+ w:180,h:252,zoom:1.7,types:['Companion','Path','Combat Talent','Ritual'],
  sub:c=>c.type,
  add:[['New card',()=>({...blank(),type:card().type})]],
  templates:ASSET_TEMPLATES,fromTemplate:t=>({...blank(),...structuredClone(t),official:true}),
@@ -161,7 +155,7 @@ return{
  <label class="f" style="margin-top:10px">Your own move names, separated by commas<input type="text" id="oX" value="${esc(D.moves)}" placeholder="Track the Quarry, Carve"></label>`,
  optionsWire(){$('#oX').oninput=e=>{D.moves=e.target.value;changed()};$('#oM').onchange=e=>{D.autoMoves=e.target.checked;changed()}},
  merge(n){ // the added cards can need the move names of their own deck
-  const l=[D.moves,n.moves].flatMap(s=>s.split(/[\n,]/)).map(s=>s.trim()).filter(Boolean);D.moves=[...new Set(l)].join(', ')},
+  D.moves=joinMoves(D.moves,n.moves)},
  creditOfficial:'Includes text from Ironsworn Assets by Shawn Tomkin, tomkinpress.com, CC BY 4.0, with possible changes.',
  creditLayout:'Card layout after Ironsworn Assets by Shawn Tomkin, CC BY 4.0.',
  creditBottom:()=>D.paper==='A4'?'18pt':'5pt',

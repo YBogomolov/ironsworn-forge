@@ -5,6 +5,14 @@ const $=(s,r=document)=>r.querySelector(s), PT=96/72;
 const SHARED='asset-forge-v1';                  // storage prefix of the fonts and own icons, kept from the first version
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
+const curly=s=>String(s).replace(/(^|[\s(\[“])"/g,'$1“').replace(/"/g,'”').replace(/(^|[\s(\[“])'/g,'$1‘').replace(/'/g,'’');
+function moveRegex(names,own){ // finds the move names in escaped text. "own" is the list that the user wrote
+ const l=[...names,...String(own||'').split(/[\n,]/).map(s=>s.trim()).filter(Boolean)].sort((a,b)=>b.length-a.length);
+ const q=s=>esc(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const many=l.filter(s=>/\s/.test(s)).map(q),one=l.filter(s=>!/\s/.test(s)).map(q);
+ // A one-word move counts only after a lower-case word or comma, so that "Strike" at the start of a sentence stays plain.
+ return new RegExp(`\\b(?:${many.join('|')})\\b|(?<=[a-z,)*] )(?:${one.join('|')})\\b(?! [A-Z])`,'g')}
+const joinMoves=(a,b)=>[...new Set([a,b].flatMap(s=>s.split(/[\n,]/)).map(s=>s.trim()).filter(Boolean))].join(', ');
 const ICON0=()=>({ref:'',scale:80,x:0,y:0,rot:0,flip:false});
 
 /* ================= Deck files ================= */
@@ -24,5 +32,6 @@ function normDeck(d,start){
  for(const k of['name','backWord','backIcon'])n[k]=String(n[k]??'');
  n.paper=n.paper==='Letter'?'Letter':'A4';n.backOwn=own.data?own:null;return n}
 function modeOf(d){ // which mode does a deck file belong to?
+ const g=MODES.find(m=>m.game&&m.game===d?.game);if(g)return g;
  const has=(...k)=>Array.isArray(d?.cards)&&d.cards.some(c=>k.some(x=>Array.isArray(c?.[x])));
  return has('features','dangers')?DelveMode:has('abilities')?AssetMode:M}
