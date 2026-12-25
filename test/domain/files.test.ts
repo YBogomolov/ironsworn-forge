@@ -1,0 +1,63 @@
+import { describe, expect, it } from "@effect/vitest"
+import { Result } from "effect"
+import { creditsOf } from "../../src/domain/credits.ts"
+import { deckFileName, parseDeckFile } from "../../src/domain/deckFile.ts"
+import { searchIcons } from "../../src/domain/iconSearch.ts"
+import { MODES } from "../../src/modes/registry.ts"
+
+describe("parseDeckFile", () => {
+  it.each([
+    ["{", "The file is not valid JSON."],
+    ["[]", "This file is not a deck."],
+    ["null", "This file is not a deck."],
+    ['{"cards":{}}', "This file is not a deck."],
+  ])("refuses %s", (json, message) => {
+    const result = parseDeckFile(json)
+    expect(Result.isFailure(result) && result.failure.message).toBe(message)
+  })
+
+  it.each([
+    [{ cards: [{ abilities: [] }] }, "ironsworn"],
+    [{ cards: [null, { features: [] }] }, "delve"],
+    [{ game: "starforged", cards: [] }, "starforged"],
+    [{ game: "sundered-isles", cards: [] }, "sundered-isles"],
+    [{ cards: [] }, "unknown"],
+  ])("recognises %j", (content, format) => {
+    const result = parseDeckFile(JSON.stringify(content))
+    expect(Result.isSuccess(result) && result.success.format).toBe(format)
+  })
+})
+
+describe("deckFileName", () => {
+  it("keeps only safe characters", () => {
+    expect(deckFileName("../Большая: охота 1")).toBe("Большая охота 1.json")
+    expect(deckFileName("???")).toBe("deck.json")
+  })
+})
+
+describe("searchIcons", () => {
+  const index = [
+    { author: "lorc", name: "swordfish" },
+    { author: "delapouite", name: "two-handed-sword" },
+    { author: "lorc", name: "sword" },
+    { author: "lorc", name: "cat" },
+  ]
+  const names = (query: string) => searchIcons(index, query).map(({ name }) => name)
+  it("puts complete words first", () =>
+    expect(names("sword")).toEqual(["sword", "two-handed-sword", "swordfish"]))
+  it("needs all words", () => expect(names("Two sword")).toEqual(["two-handed-sword"]))
+  it("finds authors", () => expect(names("lorc cat")).toEqual(["cat"]))
+  it("finds nothing without a word", () => expect(names(" ")).toEqual([]))
+})
+
+describe("creditsOf", () => {
+  const { startDeck, credits } = MODES.asset
+  it("names the icon authors of the printed cards", () => {
+    const text = creditsOf({ ...startDeck, backs: false }, credits)
+    expect(text).toMatch(/^Icons made by Delapouite, Lorc, from game-icons\.net/)
+  })
+  it("does not name the authors of cards without copies", () => {
+    const cards = startDeck.cards.map((card) => ({ ...card, copies: 0 }))
+    expect(creditsOf({ ...startDeck, cards, backs: false }, credits)).toBe(credits.layout)
+  })
+})

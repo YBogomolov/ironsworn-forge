@@ -7,20 +7,40 @@ Ironsworn Forge makes printable cards for the Ironsworn family of tabletop role-
 - **Starforged** (`#starforged`): asset cards, 64 × 89 mm, nine on a sheet.
 - **Sundered Isles** (`#sundered-isles`): asset cards, 64 × 89 mm, nine on a sheet.
 
-The site is static. It has no build step and no dependencies to install.
-
-## Deploy to GitHub Pages
-
-1. Push the contents of this folder to the `main` branch of a GitHub repository.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Select `main` and `/ (root)`, then click **Save**.
-
-GitHub publishes the site at `https://<user>.github.io/<repository>/`. Each push to `main` updates the site.
+The site is static. It is written in strict TypeScript 7 with [Effect](https://effect.website) 4, and [Vite](https://vite.dev) builds it.
 
 ## Run on your computer
 
-Open `index.html` in Chrome or Edge.
+You need Node.js 22.13 or later.
+
+1. Run `npm install`.
+2. Run `npm run dev`.
+3. Open the address that the command shows in Chrome or Edge.
+
+Do not open `index.html` as a file. The browser does not load the modules of the page from a file address.
+
+## Deploy to GitHub Pages
+
+1. In the repository, open **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push to the `main` branch.
+
+The workflow in `.github/workflows/deploy.yml` checks, builds and publishes the site at `https://<user>.github.io/<repository>/`. If a check fails, the published site does not change.
+
+## Develop
+
+| Command             | Result                                                              |
+| ------------------- | ------------------------------------------------------------------- |
+| `npm run dev`       | Starts a development server                                         |
+| `npm run check`     | Checks format, lint rules and types, runs the unit tests and builds |
+| `npm run e2e`       | Tests the production build in the installed Google Chrome           |
+| `npm run format`    | Formats all files with Oxfmt                                        |
+| `npm run lint`      | Runs Oxlint with the type-aware rules                               |
+| `npm run typecheck` | Runs the TypeScript compiler with the Effect diagnostics            |
+
+`npm install` also installs a pre-commit hook. The hook formats the staged files, then runs Oxlint and the compiler. If one of them reports a problem, Git does not make the commit.
+
+The package `@effect/tsgo` supports only specific versions of `typescript` and `oxlint`. Update these packages together.
 
 ## Decks
 
@@ -34,17 +54,17 @@ Starforged and Sundered Isles use the same card data. To convert a deck from one
 
 The page underlines the names of all moves in the Starforged playkit. You can add your own move names under **Deck and print**.
 
-| Text | Result |
-| --- | --- |
-| `_Text_` | Underline, for a move name |
-| `*Text*` | Italic |
-| `**Text**` | Bold |
-| `- Text` | Option with a star |
-| `o Heavy \| 5 integrity` | Coloured row for a choice |
-| `Name: ___` | Write-in line |
-| `Name: ___ [ ]` | Write-in line with a box |
-| `[clock 6]` | Clock with 6 segments, with the text around it |
-| `[box]` | Large box for tally marks, with the text around it |
+| Text                     | Result                                             |
+| ------------------------ | -------------------------------------------------- |
+| `_Text_`                 | Underline, for a move name                         |
+| `*Text*`                 | Italic                                             |
+| `**Text**`               | Bold                                               |
+| `- Text`                 | Option with a star                                 |
+| `o Heavy \| 5 integrity` | Coloured row for a choice                          |
+| `Name: ___`              | Write-in line                                      |
+| `Name: ___ [ ]`          | Write-in line with a box                           |
+| `[clock 6]`              | Clock with 6 segments, with the text around it     |
+| `[box]`                  | Large box for tally marks, with the text around it |
 
 ## Icons
 
@@ -58,15 +78,17 @@ The Ironsworn and Delve cards use Minion Pro, Modesto Poster and Modesto Expande
 
 ## Files
 
-| File | Content |
-| --- | --- |
-| `js/app.js` | Decks, history, icons, editor frame and print |
-| `js/helpers.js` | Helpers and checks of deck files |
-| `js/mode-asset.js`, `js/mode-delve.js` | Data model, card drawing and form of each mode |
-| `js/mode-star.js` | The same for Starforged and Sundered Isles |
-| `js/data-*.js` | Text of the official cards |
-| `css/` | Styles of the page and of each card type |
+| Folder          | Content                                                                       |
+| --------------- | ----------------------------------------------------------------------------- |
+| `src/domain/`   | Schemas of the decks and pure functions: text markup, history, search         |
+| `src/render/`   | Drawing of the cards and the print sheets                                     |
+| `src/services/` | Effect services for the browser storage, the network, the icons and the fonts |
+| `src/modes/`    | Definition of each mode: its schema, drawing, fonts and texts                 |
+| `src/app/`      | State of the editor and all operations on it                                  |
+| `src/ui/`       | Views, which draw the state with `lit-html`                                   |
+| `src/data/`     | Text of the official cards                                                    |
+| `test/`, `e2e/` | Unit tests and browser tests                                                  |
 
 ## Credits
 
-This is an unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, [tomkinpress.com](https://tomkinpress.com). The text of the official cards is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with one exception. The Sundered Isles text in `js/data-isles.js` is used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Do not sell cards that contain it. The icons are from [game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+This is an unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, [tomkinpress.com](https://tomkinpress.com). The text of the official cards is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with one exception. The Sundered Isles text in `src/data/sundered-isles.json` is used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Do not sell cards that contain it. The icons are from [game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

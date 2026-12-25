@@ -1,52 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ironsworn Forge</title>
-<meta name="description" content="Make and print custom asset, theme and domain cards for Ironsworn, Delve, Starforged and Sundered Isles.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='1' width='22' height='30' rx='2' fill='%23414042'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="css/asset.css">
-<link rel="stylesheet" href="css/delve.css">
-<link rel="stylesheet" href="css/star.css">
-<link rel="stylesheet" href="css/app.css">
-</head>
-<body>
-<header>
- <h1>Ironsworn Forge</h1>
- <nav id="modes" aria-label="Card type"><a href="#assets">Ironsworn</a><a href="#delve">Delve</a><a href="#starforged">Starforged</a><a href="#sundered-isles">Sundered Isles</a></nav>
- <input id="deckName" type="text" aria-label="Deck name">
- <button id="undo">Undo</button><button id="redo">Redo</button>
- <span class="sp"></span>
- <button id="open">Open deck</button><button id="append" title="Add the cards of a deck file to this deck">Append from file</button><button id="save">Save deck</button><button id="print" class="go">Print or save PDF</button>
- <input id="file" type="file" accept=".json,application/json" hidden>
-</header>
-<div id="fontbar" hidden></div>
-<main>
- <section id="deck" class="panel" aria-label="Deck"></section>
- <section id="form" class="panel" aria-label="Card editor"></section>
- <section id="side" class="panel" aria-label="Preview">
-  <div id="stage"></div><p id="fit" role="status"></p>
-  <div id="iconUi"></div><div id="deckUi"></div>
- </section>
-</main>
-<footer>An unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, <a href="https://tomkinpress.com">tomkinpress.com</a>. The official card text is used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and the Sundered Isles text is used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. The icons are from <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Your decks stay in this browser.</footer>
-<dialog id="dlgI" aria-label="Icon library"><div class="top"><input type="search" id="qI" placeholder="Search game-icons.net, for example: axe"><button id="up">Add my icons</button><button data-close>Close</button></div><div class="chips btns" id="chips"></div><p class="hint" id="msgI" role="status" style="padding:0 12px"></p><div class="list"></div></dialog>
-<dialog id="dlgT" aria-label="Official cards"><div class="top"><input type="search" id="qT" placeholder="Search the 78 official assets"><button data-close>Close</button></div><div class="list"></div></dialog>
-<input id="img" type="file" accept=".svg,image/svg+xml,image/png,image/webp,image/jpeg" multiple hidden>
-<input id="fontFile" type="file" accept=".otf,.ttf,.woff,.woff2" multiple hidden>
-<datalist id="types"></datalist>
-<div id="lab" aria-hidden="true"></div>
-<div id="sheets"></div>
-<script src="js/data-asset.js"></script>
-<script src="js/data-delve.js"></script>
-<script src="js/data-star.js"></script>
-<script src="js/data-isles.js"></script>
-<script src="js/helpers.js"></script>
-<script src="js/mode-asset.js"></script>
-<script src="js/mode-delve.js"></script>
-<script src="js/mode-star.js"></script>
-<script src="js/app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ironsworn Forge</title>
+    <meta
+      name="description"
+      content="Make and print custom asset, theme and domain cards for Ironsworn, Delve, Starforged and Sundered Isles."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='1' width='22' height='30' rx='2' fill='%23414042'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="/src/styles/asset.css" />
+    <link rel="stylesheet" href="/src/styles/delve.css" />
+    <link rel="stylesheet" href="/src/styles/star.css" />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="sheets"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

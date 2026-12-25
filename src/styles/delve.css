@@ -1,0 +1,129 @@
+/* ---------- Card. All values are measured from "Ironsworn Delve Cards A4.pdf", in points ---------- */
+.card.delve {
+  position: relative;
+  width: 198pt;
+  height: 342pt;
+  overflow: hidden;
+  background: #fff;
+  color: #231f20;
+  flex: none;
+  font:
+    9.6pt/14.1pt "Asset Text",
+    serif;
+  text-align: left;
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
+  font-feature-settings: "liga", "kern";
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.card.delve * {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+}
+.card.delve .edge {
+  inset: 0;
+  border: 2pt solid #414042;
+}
+.card.delve .bar {
+  left: 0;
+  top: 0;
+  width: 198pt;
+  height: 22.6pt;
+  background: #414042;
+}
+.card.delve .type {
+  left: 9pt;
+  color: #fff;
+  font:
+    9pt/12pt "Asset Title",
+    Impact,
+    sans-serif;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  transform-origin: 0 0;
+}
+.card.delve .title {
+  left: 10.8pt;
+  font:
+    13pt/15pt "Asset Title",
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  transform-origin: 0 0;
+}
+.card.delve .head {
+  left: 10.8pt;
+  font:
+    8pt/10pt "Asset Title",
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.card.delve svg.icon {
+  left: 152.08pt;
+  top: 9.2pt;
+  width: 36.72pt;
+  height: 36.72pt;
+}
+.card.delve .bands {
+  left: 0;
+  top: 0;
+  width: 198pt;
+  height: 342pt;
+}
+.card.delve .n,
+.card.delve .t,
+.card.delve .tag,
+.card.delve .head {
+  top: 0;
+}
+/* Chrome rounds "top" to whole pixels in print, but not a transform */
+.card.delve .n {
+  left: 13.68pt;
+}
+.card.delve .t {
+  left: 42.48pt;
+}
+.back.delve .in {
+  inset: 4.336pt;
+  border: 0.668pt solid #414042;
+}
+.back.delve .word {
+  left: 0;
+  width: 198pt;
+  text-align: center;
+  color: #414042;
+  font:
+    17pt/20pt "Asset Track",
+    "Arial Black",
+    sans-serif;
+  text-transform: uppercase;
+}
+.back.delve .cat {
+  left: 0;
+  width: 198pt;
+  text-align: center;
+  color: #414042;
+  font:
+    28.6pt/25pt "Asset Title",
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.back.delve .cat span,
+.back.delve .word span {
+  position: static;
+  display: inline-block;
+}
+.back.delve .ln {
+  width: 74.3pt;
+  height: 1pt;
+  background: #414042;
+}
+.back.delve svg.icon {
+  left: 87.24pt;
+  width: 23.52pt;
+  height: 23.52pt;
+}

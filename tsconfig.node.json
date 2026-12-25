@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.cache/node.tsbuildinfo",
+    "composite": true,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "allowJs": true,
+    "checkJs": true,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "ignoreEffectWarningsInTscExitCode": false,
+        // Only the tests use unstable modules, such as @effect/vitest. tsconfig.app.json refuses them in "src".
+        "diagnosticSeverity": { "experimentalApiUsage": "error", "unstableApiUsage": "off" }
+      }
+    ]
+  },
+  "include": ["test", "e2e", "*.config.ts", "*.config.js", "src"]
+}

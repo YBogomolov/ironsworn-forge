@@ -1,0 +1,177 @@
+/* ---------- Starforged and Sundered Isles cards. Values in points, from the official sheets ---------- */
+/* Free substitutes (SIL Open Font License) for the commercial fonts. They load only if a card needs them. */
+@font-face {
+  font-family: "Star Text Sub";
+  src: url(https://cdn.jsdelivr.net/npm/@fontsource/sofia-sans-condensed@5/files/sofia-sans-condensed-latin-400-normal.woff2);
+  size-adjust: 109%;
+}
+@font-face {
+  font-family: "Star Text Sub";
+  font-style: italic;
+  src: url(https://cdn.jsdelivr.net/npm/@fontsource/sofia-sans-condensed@5/files/sofia-sans-condensed-latin-400-italic.woff2);
+  size-adjust: 109%;
+}
+@font-face {
+  font-family: "Star Text Sub";
+  font-weight: 700;
+  src: url(https://cdn.jsdelivr.net/npm/@fontsource/sofia-sans-condensed@5/files/sofia-sans-condensed-latin-700-normal.woff2);
+  size-adjust: 109%;
+}
+@font-face {
+  font-family: "Star Title Sub";
+  src: url(https://cdn.jsdelivr.net/npm/@fontsource/saira@5/files/saira-latin-900-normal.woff2);
+}
+@font-face {
+  font-family: "Star Label Sub";
+  src: url(https://cdn.jsdelivr.net/npm/@fontsource/saira@5/files/saira-latin-800-normal.woff2);
+}
+.card.star {
+  position: relative;
+  width: 180pt;
+  height: 252pt;
+  overflow: hidden;
+  background: #fff;
+  color: #231f20;
+  flex: none;
+  font:
+    9pt/10.4pt "Star Text",
+    "Star Text Sub",
+    "Arial Narrow",
+    sans-serif;
+  text-align: left;
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  hyphens: none;
+}
+.card.star .art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 180pt;
+  height: 252pt;
+}
+.card.star .edge {
+  position: absolute;
+  inset: 0;
+  border: 0.7pt solid #231f20;
+}
+.card.star .body {
+  position: absolute;
+  left: 9pt;
+  width: 162.6pt;
+}
+.card.star p {
+  margin: 0;
+  position: relative;
+  text-wrap: pretty;
+}
+.card.star u {
+  text-decoration: underline;
+  text-decoration-thickness: 0.6pt;
+  text-underline-offset: 1.2pt;
+  text-decoration-skip-ink: none;
+}
+.card.star em {
+  font-style: italic;
+}
+.card.star b {
+  font-weight: 700;
+}
+.card.star .gap {
+  float: right;
+}
+.card.star .ab- {
+  position: relative;
+  padding-left: 13.03pt;
+  margin-top: 2.1pt;
+}
+.card.star .ab-:first-child,
+.card.star .pre + .ab- {
+  margin-top: 0;
+}
+.card.star .mk {
+  position: absolute;
+  left: -0.3pt;
+  width: 10pt;
+  height: 10pt;
+}
+.card.star .sub {
+  padding-left: 7.2pt;
+  margin-top: 0.8pt;
+}
+.card.star .after {
+  margin-top: 2pt;
+}
+.card.star .st {
+  position: absolute;
+  left: 0;
+  width: 6pt;
+  height: 6pt;
+}
+.card.star .clock {
+  float: right;
+  width: 40.4pt;
+  height: 40.4pt;
+  margin: 0 -1pt 0 3pt;
+}
+.card.star .tally {
+  float: right;
+  width: 77pt;
+  height: 59pt;
+  margin: 2.6pt -0.4pt 0 4pt;
+}
+.card.star .fill {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 6.4pt;
+  height: 12.6pt;
+}
+.card.star .fill span {
+  flex: 1;
+  font:
+    7.5pt/9pt "Star Label",
+    "Star Label Sub",
+    "Arial Black",
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #b5bac2;
+  border-bottom: 1pt solid #231f20;
+}
+.card.star .check {
+  flex: none;
+  width: 18.5pt;
+  height: 18.6pt;
+  margin: 0 -0.6pt -2pt 6pt;
+}
+.card.star .pick {
+  display: flex;
+  align-items: center;
+  height: 15.85pt;
+  margin: 1.6pt 0 0;
+  padding: 0 8pt 0 5.3pt;
+  border-radius: 2pt;
+  font-weight: 700;
+}
+.card.star p:not(.pick) + .pick {
+  margin-top: 4.6pt;
+}
+.card.star .pick + p:not(.pick) {
+  margin-top: 4.2pt;
+}
+.card.star .pick i {
+  width: 9pt;
+  height: 9pt;
+  border: 1.1pt solid #231f20;
+  border-radius: 50%;
+  background: #fff;
+  margin-right: 3.7pt;
+}
+.card.star .pick span + span {
+  margin-left: auto;
+}
+.card.star.back .edge {
+  border-width: 2pt;
+}
