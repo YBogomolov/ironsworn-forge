@@ -72,6 +72,24 @@ describe("Editor", () => {
     ),
   )
 
+  it.effect("starts a new deck, and undo gives the previous deck back", () =>
+    run(
+      Effect.gen(function* () {
+        const editor = yield* Editor
+        yield* editor.editSettings({ name: "Mine", paper: "Letter" })
+        yield* setTitle("Typed just now")
+        const before = (yield* editor.state).sessions
+        yield* editor.newDeck
+        const { sessions, notice } = yield* editor.state
+        expect(sessions.asset.deck).toEqual({ ...MODES.asset.startDeck, paper: "Letter" })
+        expect(sessions.delve).toBe(before.delve)
+        expect(notice?.text).toMatch(/Use Undo/)
+        yield* editor.undo
+        expect((yield* editor.state).sessions.asset.deck).toEqual(before.asset.deck)
+      }),
+    ),
+  )
+
   it.effect("opens a file in the mode of its format", () =>
     run(
       Effect.gen(function* () {

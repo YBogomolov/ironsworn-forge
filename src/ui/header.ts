@@ -2,6 +2,7 @@ import { type TemplateResult, html, nothing } from "lit-html"
 import { canRedo, canUndo } from "../domain/History.ts"
 import { MODES, MODE_IDS } from "../modes/registry.ts"
 import { hasSubstitute } from "../services/Fonts.ts"
+import { type CommandIcon, commandIcon } from "./commandIcons.ts"
 import { syncValue } from "./directives.ts"
 import { clickOn, textOf } from "./dom.ts"
 import type { View } from "./View.ts"
@@ -13,6 +14,21 @@ export interface HeaderActions {
   readonly appendFile: () => void
 }
 
+interface IconButtonOptions {
+  readonly hint?: string
+  readonly isMain?: boolean
+  readonly isDisabled?: boolean
+}
+
+/** The name is also the tooltip, because the button shows only an icon. */
+const iconButton = (
+  icon: CommandIcon,
+  name: string,
+  action: () => void,
+  { hint = name, isMain = false, isDisabled = false }: IconButtonOptions = {},
+): TemplateResult =>
+  html`<button type="button" class="icon ${isMain ? "go" : ""}" aria-label=${name} title=${hint} ?disabled=${isDisabled} @click=${action}>${commandIcon(icon)}</button>`
+
 export const headerView = ({ state, editor, run }: View, actions: HeaderActions): TemplateResult => {
   const { deck, history } = state.sessions[state.mode]
   return html`<header>
@@ -22,13 +38,17 @@ export const headerView = ({ state, editor, run }: View, actions: HeaderActions)
         html`<a href="#${MODES[id].hash}" aria-current=${id === state.mode ? "page" : nothing}>${MODES[id].name}</a>`,
     )}</nav>
     <input type="text" aria-label="Deck name" .value=${syncValue(deck.name)} @input=${(event: Event) => run(editor.editSettings({ name: textOf(event) }))}>
-    <button type="button" ?disabled=${!canUndo(history) && history.entries[history.position] === deck} @click=${() => run(editor.undo)}>Undo</button>
-    <button type="button" ?disabled=${!canRedo(history)} @click=${() => run(editor.redo)}>Redo</button>
-    <span class="sp"></span>
-    <button type="button" @click=${actions.openFile}>Open deck</button>
-    <button type="button" title="Add the cards of a deck file to this deck" @click=${actions.appendFile}>Append from file</button>
-    <button type="button" @click=${actions.save}>Save deck</button>
-    <button type="button" class="go" @click=${actions.print}>Print or save PDF</button>
+    <div class="commands">
+      ${iconButton("undo", "Undo", () => run(editor.undo), { isDisabled: !canUndo(history) && history.entries[history.position] === deck })}
+      ${iconButton("redo", "Redo", () => run(editor.redo), { isDisabled: !canRedo(history) })}
+    </div>
+    <div class="commands end">
+      ${iconButton("newDeck", "New deck", () => run(editor.newDeck))}
+      ${iconButton("open", "Open deck", actions.openFile)}
+      ${iconButton("append", "Append from file", actions.appendFile, { hint: "Append from file: add the cards of a deck file to this deck" })}
+      ${iconButton("save", "Save deck", actions.save)}
+      ${iconButton("print", "Print or save PDF", actions.print, { isMain: true })}
+    </div>
   </header>`
 }
 

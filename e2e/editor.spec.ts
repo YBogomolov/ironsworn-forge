@@ -159,6 +159,23 @@ test("a saved file opens in its mode, and Starforged cards go into a Sundered Is
   await expect(cardButtons(page)).toHaveCount(2)
 })
 
+for (const mode of ["assets", "delve", "starforged", "sundered-isles"]) {
+  test(`${mode}: starts a new deck, and undo gives the old one back`, async ({ page }) => {
+    await page.goto(`/#${mode}`)
+    const title = page.getByLabel("Title", { exact: true })
+    const sampleTitle = await title.inputValue()
+    await page.getByRole("button", { name: "Duplicate" }).click()
+    await title.fill("My card")
+    await page.getByRole("button", { name: "New deck" }).click()
+    await expect(cardButtons(page)).toHaveCount(2)
+    await expect(title).toHaveValue(sampleTitle)
+    await expect(status(page)).toContainText("New deck started")
+    await page.getByRole("button", { name: "Undo" }).click()
+    await expect(cardButtons(page)).toHaveCount(3)
+    await expect(page.locator("#deck")).toContainText("My card")
+  })
+}
+
 test("a hostile file is harmless, and a broken file gives a message", async ({ page }) => {
   await page.goto("/#starforged")
   const evil = '"><img src=x onerror="document.title=1">'

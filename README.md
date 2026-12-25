@@ -46,7 +46,11 @@ The package `@effect/tsgo` supports only specific versions of `typescript` and `
 
 ## Decks
 
+The commands for the deck are icons on the right side of the header. To see the name of a command, point to its icon.
+
 The browser keeps one deck for each mode. Different addresses do not share decks. To move a deck, click **Save deck**, then open the file at the new address. A deck file opens in the correct mode automatically.
+
+**New deck** replaces the current deck with the sample cards. The paper size does not change. To get the previous deck back, click **Undo** before you close or reload the page.
 
 **Open deck** replaces the current deck. **Append from file** adds the cards of a file to the end of the current deck. The name and the print settings of the current deck do not change.
 

@@ -78,6 +78,8 @@ export interface EditorShape {
   readonly editSettings: (update: Partial<DeckSettings>, side?: AppState["side"]) => Effect.Effect<void>
   readonly editMoves: (id: "asset" | "starforged" | "isles", update: MoveUpdate) => Effect.Effect<void>
 
+  /** Replaces the deck of the active mode with the sample cards. The paper size stays. */
+  readonly newDeck: Effect.Effect<void>
   readonly openDeck: (json: string) => Effect.Effect<void, DeckFileError>
   readonly appendDeck: (json: string) => Effect.Effect<void, DeckFileError>
   /** Loads the icons of the deck. Gives the references that did not load. */
@@ -155,6 +157,12 @@ const openIn =
       ...Session.start(mode, mode.decode(content)),
       history: session.history,
     }))
+/** The new deck is a step in the undo history of the current deck. */
+const restartDeck: Transition = (before) =>
+  updateActive(before, (session, mode) => ({
+    ...Session.start(mode, { ...mode.startDeck, paper: session.deck.paper }),
+    history: session.history,
+  }))
 const appendIn =
   <K extends ModeId>(id: K, content: unknown): Transition =>
   (before) =>
@@ -425,6 +433,10 @@ const make = Effect.gen(function* () {
         updateSession(before, id, (session) => Session.replaceDeck(session, { ...session.deck, ...moves })),
       ),
 
+    newDeck: step(restartDeck).pipe(
+      Effect.andThen(loadIcons),
+      Effect.andThen(notify(info("New deck started. Use Undo to get the previous deck back."))),
+    ),
     openDeck: Effect.fn("Editor.openDeck")(function* (json: string) {
       const file = yield* parseFile(json)
       const id = modeOfFile(file, (yield* state).mode)
