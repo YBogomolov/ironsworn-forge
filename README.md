@@ -33,10 +33,12 @@ The workflow in `.github/workflows/deploy.yml` checks, builds and publishes the 
 | ------------------- | ------------------------------------------------------------------- |
 | `npm run dev`       | Starts a development server                                         |
 | `npm run check`     | Checks format, lint rules and types, runs the unit tests and builds |
-| `npm run e2e`       | Tests the production build in the installed Google Chrome           |
+| `npm run e2e`       | Tests the production build in the Chromium of Playwright            |
 | `npm run format`    | Formats all files with Oxfmt                                        |
 | `npm run lint`      | Runs Oxlint with the type-aware rules                               |
 | `npm run typecheck` | Runs the TypeScript compiler with the Effect diagnostics            |
+
+Before the first run of `npm run e2e`, run `npx playwright install chromium`. On GitHub, the tests use the installed Google Chrome.
 
 The browser tests print all 246 official cards to PDF files, then compare them with the official card sheets. The tests compare the text, the emphasis, the ability markers, the move names and the layout. The layout tests need the commercial fonts. If the fonts are not installed, the layout tests do not run. For the source of the reference data, read `e2e/official/README.md`.
 

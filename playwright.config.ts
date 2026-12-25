@@ -12,10 +12,11 @@ export default defineConfig({
   workers: 3,
   timeout: 15_000,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
-  // The installed Chrome makes a browser download unnecessary. The runners of GitHub have it too.
+  // The runners of GitHub have Google Chrome. A local run uses the Chromium of Playwright, because
+  // hidden copies of the installed Chrome prevent its normal start on macOS.
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
-    channel: "chrome",
+    ...(isCI ? { channel: "chrome" } : {}),
     actionTimeout: 4000,
     trace: "retain-on-failure",
   },
