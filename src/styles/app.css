@@ -504,7 +504,7 @@ footer a {
   visibility: hidden;
 }
 /* The header stays on one row: first the name of the tool goes, then the parts become smaller. */
-@media (max-width: 1120px) {
+@media (max-width: 1240px) {
   header h1 {
     position: absolute;
     clip-path: inset(50%);
@@ -513,7 +513,7 @@ footer a {
     overflow: hidden;
   }
 }
-@media (max-width: 880px) {
+@media (max-width: 960px) {
   header {
     padding: 8px 12px;
     gap: 6px;
@@ -534,7 +534,7 @@ footer a {
   }
 }
 /* A phone is too narrow for one row, so the modes have their own row. */
-@media (max-width: 740px) {
+@media (max-width: 800px) {
   header {
     flex-wrap: wrap;
     position: static;
@@ -542,6 +542,9 @@ footer a {
   #modes {
     flex: 1 0 100%;
     justify-content: space-between;
+  }
+  #modes a {
+    padding: 5px;
   }
   header input {
     flex: 1 1 60px;
