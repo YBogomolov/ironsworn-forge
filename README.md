@@ -38,6 +38,8 @@ The workflow in `.github/workflows/deploy.yml` checks, builds and publishes the 
 | `npm run lint`      | Runs Oxlint with the type-aware rules                               |
 | `npm run typecheck` | Runs the TypeScript compiler with the Effect diagnostics            |
 
+The browser tests print all 246 official cards to PDF files, then compare them with the official card sheets. The tests compare the text, the emphasis, the ability markers, the move names and the layout. The layout tests need the commercial fonts. If the fonts are not installed, the layout tests do not run. For the source of the reference data, read `e2e/official/README.md`.
+
 `npm install` also installs a pre-commit hook. The hook formats the staged files, then runs Oxlint and the compiler. If one of them reports a problem, Git does not make the commit.
 
 The package `@effect/tsgo` supports only specific versions of `typescript` and `oxlint`. Update these packages together.

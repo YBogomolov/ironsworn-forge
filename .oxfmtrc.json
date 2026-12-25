@@ -3,5 +3,5 @@
   "printWidth": 110,
   "semi": false,
   "embeddedLanguageFormatting": "off",
-  "ignorePatterns": ["dist", "src/data", "package-lock.json"]
+  "ignorePatterns": ["dist", "src/data", "e2e/official/reference", "package-lock.json"]
 }
