@@ -160,6 +160,8 @@ return{
  optionsHtml:()=>`<br><label><input type="checkbox" id="oM" ${D.autoMoves?'checked':''}> Make move names italic automatically</label>
  <label class="f" style="margin-top:10px">Your own move names, separated by commas<input type="text" id="oX" value="${esc(D.moves)}" placeholder="Track the Quarry, Carve"></label>`,
  optionsWire(){$('#oX').oninput=e=>{D.moves=e.target.value;changed()};$('#oM').onchange=e=>{D.autoMoves=e.target.checked;changed()}},
+ merge(n){ // the added cards can need the move names of their own deck
+  const l=[D.moves,n.moves].flatMap(s=>s.split(/[\n,]/)).map(s=>s.trim()).filter(Boolean);D.moves=[...new Set(l)].join(', ')},
  creditOfficial:'Includes text from Ironsworn Assets by Shawn Tomkin, tomkinpress.com, CC BY 4.0, with possible changes.',
  creditLayout:'Card layout after Ironsworn Assets by Shawn Tomkin, CC BY 4.0.',
  creditBottom:()=>D.paper==='A4'?'18pt':'5pt',

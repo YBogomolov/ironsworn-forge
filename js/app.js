@@ -268,11 +268,18 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest
 
 /* ================= Files and print ================= */
 $('#save').onclick=()=>{commit();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download=(D.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'deck')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-$('#open').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+let append=false;                               // what to do with the chosen file: replace the deck, or add its cards to it
+$('#open').onclick=()=>{append=false;$('#file').click()};
+$('#append').onclick=()=>{append=true;$('#file').click()};
+$('#file').onchange=async e=>{const f=e.target.files[0],add=append;e.target.value='';if(!f)return;
  try{const d=JSON.parse(await f.text()),m=modeOf(d),n=m.norm(d);
+  if(add&&!d.cards.length)throw Error('The file has no cards.');
   if(m!==M){setMode(m);location.hash=m.hash} // a deck opens in its own mode
-  commit();D=n;cur=0;commit();all()}catch(x){$('#fit').className='bad';$('#fit').textContent='The deck did not open. '+(x instanceof SyntaxError?'The file is not valid JSON.':x.message)}};
+  commit();
+  if(!add){D=n;cur=0;commit();all();return}
+  cur=D.cards.length;D.cards.push(...n.cards);M.merge?.(n);commit();all();await loadDeckIcons();
+  $('#fit').textContent=`${n.cards.length} ${n.cards.length===1?'card':'cards'} added to the end of the deck. Use Undo to remove ${n.cards.length===1?'it':'them'}.`
+ }catch(x){$('#fit').className='bad';$('#fit').textContent='The deck did not open. '+(x instanceof SyntaxError?'The file is not valid JSON.':x.message)}};
 const AUTH=s=>s.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
 function credits(){
  const used=D.cards.filter(c=>c.copies),a=new Set(used.filter(c=>!c.icon.data).map(c=>c.icon.ref.split('/')[0]));if(D.backs&&!D.backOwn)a.add(D.backIcon.split('/')[0]);a.delete('');

@@ -24,6 +24,8 @@ Open `index.html` in Chrome or Edge.
 
 The browser keeps one deck for each mode. Different addresses do not share decks. To move a deck, click **Save deck**, then open the file at the new address. A deck file opens in the correct mode automatically.
 
+**Open deck** replaces the current deck. **Append from file** adds the cards of a file to the end of the current deck. The name and the print settings of the current deck do not change.
+
 ## Icons
 
 The icon search uses the official library of [game-icons.net](https://game-icons.net), [`game-icons/icons`](https://github.com/game-icons/icons). The browser reads it through the public jsDelivr API. The list of names loads at the first search, and each icon loads when the page shows it.
