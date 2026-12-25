@@ -3,6 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "description": "Printable cards for Ironsworn, Delve, Starforged and Sundered Isles",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

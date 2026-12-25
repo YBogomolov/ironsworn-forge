@@ -97,6 +97,10 @@ The Ironsworn and Delve cards use Minion Pro, Modesto Poster and Modesto Expande
 | `src/data/`     | Text of the official cards                                                    |
 | `test/`, `e2e/` | Unit tests and browser tests                                                  |
 
+## License
+
+The code is under the [MIT License](LICENSE). The license does not apply to the text of the official cards in `src/data/` and `e2e/official/reference/`. That text keeps its own licenses. For the license of each file, read `src/data/README.md` and `e2e/official/README.md`.
+
 ## Credits
 
 This is an unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, [tomkinpress.com](https://tomkinpress.com). The text of the official cards is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with one exception. The Sundered Isles text in `src/data/sundered-isles.json` is used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Do not sell cards that contain it. The icons are from [game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
