@@ -1,0 +1,33 @@
+/* ---------- Card. All values are measured from Ironsworn-Assets-Printable.pdf, in points ---------- */
+.card.asset{position:relative;width:180pt;height:252pt;overflow:hidden;background:#fff;color:#231f20;flex:none;
+ font-family:"Asset Text",serif;font-size:9.6pt;line-height:11.52pt;font-weight:400;text-align:left;
+ text-rendering:geometricPrecision;font-kerning:normal;font-feature-settings:"liga","kern";
+ -webkit-print-color-adjust:exact;print-color-adjust:exact;hyphens:none}
+.card.asset *{position:absolute;margin:0;white-space:nowrap}
+.card.asset .edge{inset:0;border:1pt solid #414042}
+.card.asset .bar{left:0;top:0;width:180pt;height:21.6pt;background:#414042}
+.card.asset .type{left:9pt;color:#fff;font:9pt/12pt "Asset Title",Impact,sans-serif;letter-spacing:.075em;word-spacing:-.075em;text-transform:uppercase}
+.card.asset .title{left:9pt;font:12pt/14pt "Asset Title",Impact,sans-serif;text-transform:uppercase}
+.card.asset svg.icon{left:134.28pt;top:6.4pt;width:36.72pt;height:36.72pt}
+.card.asset .rule{height:1pt;background:#6d6e71}
+.card.asset .body{left:9pt;width:162pt}
+.card.asset .body *{position:static;white-space:normal}
+.card.asset .body p{position:relative;text-wrap:pretty}
+.card.asset .ab-{padding-left:13.04pt;margin-top:1.62pt}
+.card.asset .pre{margin-bottom:2.16pt}.card.asset .pre+.ab-,.card.asset .ab-.first{margin-top:0}
+.card.asset .ab-.x{margin-top:.9pt}
+.card.asset .body .dot{position:absolute;top:0;width:6.94pt;height:6.94pt;overflow:visible}
+.card.asset .sub{padding-left:10pt;margin-top:.68pt}.card.asset .circ{padding-left:13.96pt}
+.card.asset .sub span.dot{font-style:normal;width:auto;height:auto}
+.card.asset .fill{margin-top:4.59pt;margin-bottom:3.4pt}
+.card.asset .fill i{position:absolute;left:0;right:0;height:1pt;background:#6d6e71}
+.card.asset b{font-weight:700}.card.asset em{font-style:italic}
+.card.asset svg.lines{left:0;top:0;width:180pt;height:252pt}
+.card.asset .tt{color:#6d6e71;text-align:center;font:10pt/12pt "Asset Track","Arial Black",sans-serif}
+.card.asset .tt.opt{font-size:8pt;line-height:8pt;text-transform:uppercase}
+.back.asset .in{inset:3.336pt;border:.668pt solid #414042}
+.back.asset .edge{border-width:2pt}
+.back.asset .word{left:0;width:180pt;text-align:center;color:#414042;font:15.5pt/18pt "Asset Track","Arial Black",sans-serif;text-transform:uppercase}
+.back.asset .cat{left:0;width:180pt;text-align:center;color:#414042;font:26pt/23pt "Asset Title",Impact,sans-serif;text-transform:uppercase}
+.back.asset .ln{top:80.91pt;width:67.59pt;height:1pt;background:#414042}
+.back.asset svg.icon{left:79.31pt;top:70.72pt;width:21.38pt;height:21.38pt}
