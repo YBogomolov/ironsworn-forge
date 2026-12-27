@@ -12,7 +12,7 @@ const CONTESTED: DelveCard = {
   ...blankDelve("Theme"),
   title: "Contested",
   tagline: "Two apex monsters claim this place.",
-  icon: libraryIcon("lorc/crossed-claws"),
+  icon: libraryIcon("lorc/crossed-claws", { scale: 99, x: -2 }),
   features: standardRows("Theme", "features", [
     "Fresh claw marks and tracks",
     "Broken trees or shattered rock",
@@ -40,7 +40,7 @@ const ANCIENT_FOREST: DelveCard = {
   ...blankDelve("Domain"),
   title: "Ancient forest",
   tagline: "One giant tree, and all that feeds on it.",
-  icon: libraryIcon("delapouite/forest"),
+  icon: libraryIcon("delapouite/forest", { scale: 97, x: 1, y: 6 }),
   features: standardRows("Domain", "features", [
     "Winding trail between giant roots",
     "Dense undergrowth",

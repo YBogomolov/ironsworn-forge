@@ -21,13 +21,13 @@ test("typing changes the preview, keeps the cursor, and can be undone", async ({
   await title.focus()
   await title.press("Home")
   await title.pressSequentially("Very ")
-  await expect(title).toHaveValue("Very Long sword")
-  await expect(stage(page)).toContainText(/Very Long sword/i)
-  await expect.poll(() => storedDeck(page, "asset-forge-v1")).toContain("Very Long sword")
+  await expect(title).toHaveValue("Very Vow-blade")
+  await expect(stage(page)).toContainText(/Very Vow-blade/i)
+  await expect.poll(() => storedDeck(page, "asset-forge-v1")).toContain("Very Vow-blade")
   await page.getByRole("button", { name: "Undo" }).click()
-  await expect(title).toHaveValue("Long sword")
+  await expect(title).toHaveValue("Vow-blade")
   await page.getByRole("button", { name: "Redo" }).click()
-  await expect(title).toHaveValue("Very Long sword")
+  await expect(title).toHaveValue("Very Vow-blade")
 })
 
 test("a comma stays in a list field while the user types", async ({ page }) => {
@@ -138,7 +138,7 @@ test("shows the back while the user types its word", async ({ page }) => {
   await expect(stage(page)).toContainText(/relic/i)
   await expect(status(page)).toHaveText("This is the back of the card.")
   await page.getByLabel("Title", { exact: true }).focus()
-  await expect(stage(page)).toContainText(/long sword/i)
+  await expect(stage(page)).toContainText(/vow-blade/i)
 })
 
 test("a saved file opens in its mode, and Starforged cards go into a Sundered Isles deck", async ({

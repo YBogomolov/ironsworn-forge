@@ -45,7 +45,11 @@ export type CardIcon = typeof CardIconFields.Type
 
 export const DEFAULT_PLACEMENT = { scale: 80, x: 0, y: 0, rot: 0, flip: false } as const
 
-export const libraryIcon = (ref = ""): CardIcon => ({ ref, ...DEFAULT_PLACEMENT, art: null })
+/** The optional placement centres an icon by eye. */
+export const libraryIcon = (
+  ref = "",
+  placement: Partial<Pick<CardIcon, "scale" | "x" | "y">> = {},
+): CardIcon => ({ ref, ...DEFAULT_PLACEMENT, ...placement, art: null })
 
 const isImageData = (value: unknown): value is string =>
   typeof value === "string" && value.startsWith("data:image/")

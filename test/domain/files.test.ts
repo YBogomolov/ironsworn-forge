@@ -54,7 +54,7 @@ describe("creditsOf", () => {
   const { startDeck, credits } = MODES.asset
   it("names the icon authors of the printed cards", () => {
     const text = creditsOf({ ...startDeck, backs: false }, credits)
-    expect(text).toMatch(/^Icons made by Delapouite, Lorc, from game-icons\.net/)
+    expect(text).toMatch(/^Icons made by Lorc, Skoll, from game-icons\.net/)
   })
   it("does not name the authors of cards without copies", () => {
     const cards = startDeck.cards.map((card) => ({ ...card, copies: 0 }))

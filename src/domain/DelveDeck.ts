@@ -107,7 +107,7 @@ export const blankDelve = (kind: DelveKind): DelveCard => ({
 export const headerOf = (card: DelveCard): string => card.label.trim() || card.kind
 
 export const DelveDeck = Schema.Struct({
-  ...settingFields({ name: "Big Hunt Delve", backWord: "Big Hunt", backIcon: "lorc/wyvern", backs: false }),
+  ...settingFields({ name: "Delve", backWord: "Delve", backIcon: "lorc/wyvern", backs: false }),
   cards: lenient(Schema.Array(DelveCard), (input) => toList(input, (item) => item)),
 })
 export type DelveDeck = typeof DelveDeck.Type

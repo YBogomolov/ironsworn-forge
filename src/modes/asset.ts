@@ -13,40 +13,40 @@ const sampleCards: ReadonlyArray<AssetCard> = [
   {
     ...blankAsset(),
     type: "Combat Talent",
-    title: "Long sword",
-    preamble: "If you wield a long sword...",
-    icon: libraryIcon("delapouite/katana"),
+    title: "Vow-blade",
+    preamble: "If you wield a blade that is bound to a vow...",
+    icon: libraryIcon("lorc/broadsword"),
     track: { kind: "numbers", max: 3, cells: 4 },
     abilities: [
       {
         on: true,
-        text: "When you Strike or Clash and score a strong hit, take +1 gauge. When you Strike, you may add +gauge (decide before rolling). If you do, reset your gauge to 0.",
+        text: "When you Strike or Clash and score a strong hit, take +1 resolve. When you Strike, you may add +resolve (decide before rolling). If you do, reset your resolve to 0.",
       },
       {
         on: false,
-        text: "When you Face Danger +edge by stepping through a monster’s attack, add +1 and take +1 gauge on a hit.",
+        text: "When you Enter the Fray against a foe who stands between you and your vow, add +1 and take +1 resolve on a hit.",
       },
-      { on: false, text: "When you Clash while your gauge is at +3, reroll any dice." },
+      { on: false, text: "When you Clash while your resolve is at +3, reroll any dice." },
     ],
   },
   {
     ...blankAsset(),
     type: "Companion",
-    title: "Palico",
+    title: "Goat",
     fields: ["Name"],
-    preamble: "Your Palico has your back, and your lunch.",
-    icon: libraryIcon("lorc/cat"),
+    preamble: "Your goat goes where it wants. Most days, that is with you.",
+    icon: libraryIcon("skoll/goat"),
     track: { kind: "numbers", max: 3, cells: 6 },
     abilities: [
       {
         on: false,
-        text: "**Forager:** When you Resupply by sending your Palico to gather, add +1 and take +1 momentum on a hit.",
+        text: "**Sure-footed:** When you Undertake a Journey through hills or mountains, add +1 and take +1 momentum on a strong hit.",
       },
       {
         on: false,
-        text: "**Plunderer:** When you Secure an Advantage by having your Palico harry a monster, add +1. On a strong hit, also take +1 supply.",
+        text: "**Stubborn:** When you Secure an Advantage by having your goat charge a foe, add +1. On a strong hit, the foe is also knocked down.",
       },
-      { on: false, text: "**Loyal:** When you Endure Harm in the company of your Palico, add +1." },
+      { on: false, text: "**Loyal:** When you Endure Stress in the company of your goat, add +1." },
     ],
   },
 ]

@@ -96,7 +96,7 @@ export const starforgedMode: Mode<"starforged"> = makeStarMode({
       ...blankStarCard(),
       type: "Companion",
       title: "Salvage drone",
-      icon: libraryIcon("delapouite/delivery-drone"),
+      icon: libraryIcon("delapouite/delivery-drone", { y: 5 }),
       fields: ["Name"],
       track: COMPANION_TRACK,
       abilities: [
@@ -118,7 +118,7 @@ export const starforgedMode: Mode<"starforged"> = makeStarMode({
       ...blankStarCard(),
       type: "Path",
       title: "Storm chaser",
-      icon: libraryIcon("lorc/lightning-storm"),
+      icon: libraryIcon("lorc/lightning-storm", { scale: 100, y: 2 }),
       preamble: "If you fly into the storms that others avoid...",
       abilities: [
         {
@@ -159,7 +159,7 @@ export const islesMode: Mode<"isles"> = makeStarMode({
       ...blankStarCard(),
       type: "Companion",
       title: "Ship’s cat",
-      icon: libraryIcon("lorc/cat"),
+      icon: libraryIcon("lorc/cat", { x: -5 }),
       fields: ["Name"],
       track: COMPANION_TRACK,
       abilities: [

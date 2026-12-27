@@ -51,7 +51,7 @@ export const blankAsset = (): AssetCard => ({
 })
 
 export const AssetDeck = Schema.Struct({
-  ...settingFields({ name: "Big Hunt", backWord: "Big Hunt", backIcon: "lorc/wyvern", backs: true }),
+  ...settingFields({ name: "Ironsworn", backWord: "Ironsworn", backIcon: "lorc/wyvern", backs: true }),
   ...moveFields,
   cards: records(AssetCard),
 })

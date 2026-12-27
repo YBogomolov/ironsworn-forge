@@ -33,9 +33,9 @@ describe("Editor", () => {
         yield* TestClock.adjust("300 millis")
         expect(storage.getItem(KEY)).toContain('"title":"AB"')
         yield* editor.undo
-        expect(yield* assetTitles).toEqual(["Long sword", "Palico"])
+        expect(yield* assetTitles).toEqual(["Vow-blade", "Goat"])
         yield* editor.redo
-        expect(yield* assetTitles).toEqual(["AB", "Palico"])
+        expect(yield* assetTitles).toEqual(["AB", "Goat"])
       }),
       storage,
     )
@@ -47,7 +47,7 @@ describe("Editor", () => {
         const editor = yield* Editor
         yield* setTitle("A")
         yield* editor.undo
-        expect((yield* assetTitles)[0]).toBe("Long sword")
+        expect((yield* assetTitles)[0]).toBe("Vow-blade")
       }),
     ),
   )
@@ -57,9 +57,9 @@ describe("Editor", () => {
       Effect.gen(function* () {
         const editor = yield* Editor
         yield* editor.duplicateCard
-        expect(yield* assetTitles).toEqual(["Long sword", "Long sword", "Palico"])
+        expect(yield* assetTitles).toEqual(["Vow-blade", "Vow-blade", "Goat"])
         yield* editor.moveCard(1)
-        expect(yield* assetTitles).toEqual(["Long sword", "Palico", "Long sword"])
+        expect(yield* assetTitles).toEqual(["Vow-blade", "Goat", "Vow-blade"])
         yield* editor.removeCard
         yield* editor.removeCard
         yield* editor.removeCard
