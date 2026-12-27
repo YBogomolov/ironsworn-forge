@@ -4,6 +4,7 @@
  * the shapes that the decks use, so a deck also works offline later.
  */
 import { Cache, Context, Duration, Effect, Exit, Layer, Option, Predicate, Ref, Schema } from "effect"
+import { BUILT_IN_ICONS } from "../domain/builtInIcons.ts"
 import { isIconReference } from "../domain/Icon.ts"
 import type { IndexedIcon } from "../domain/iconSearch.ts"
 import { BrowserStorage } from "./BrowserStorage.ts"
@@ -32,7 +33,7 @@ const ICON_FILE = /^\/([a-z0-9-]+)\/([a-z0-9-]+)\.svg$/
 export type Shapes = ReadonlyMap<string, string>
 
 export interface IconLibraryShape {
-  /** The path data of the icons that are loaded */
+  /** The path data of the icons that are loaded, and of the icons of the app */
   readonly shapes: Effect.Effect<Shapes>
   /** Loads the icons that are not loaded yet. Gives the references that did not load. */
   readonly load: (refs: ReadonlyArray<string>) => Effect.Effect<ReadonlyArray<string>>
@@ -50,15 +51,16 @@ const make = Effect.gen(function* () {
 
   const stored = yield* storage.readJson(STORAGE_KEY)
   const shapes = yield* Ref.make<Shapes>(
-    new Map(
-      Option.match(stored, {
+    new Map([
+      ...Option.match(stored, {
         onNone: () => [],
         onSome: (value) =>
           Predicate.isObject(value)
             ? Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string")
             : [],
       }),
-    ),
+      ...BUILT_IN_ICONS,
+    ]),
   )
 
   const fetchShape = Effect.fn("IconLibrary.fetchShape")(
@@ -71,7 +73,8 @@ const make = Effect.gen(function* () {
       if (!shape) return yield* new IconLibraryError({ message: "The icon has no shape" })
       const next = yield* Ref.updateAndGet(shapes, (known) => new Map(known).set(ref, shape))
       // Without space in the storage, the icon loads again on the next visit.
-      yield* Effect.ignore(storage.writeJson(STORAGE_KEY, Object.fromEntries(next)))
+      const downloaded = [...next].filter(([name]) => !BUILT_IN_ICONS.has(name))
+      yield* Effect.ignore(storage.writeJson(STORAGE_KEY, Object.fromEntries(downloaded)))
     },
     Effect.mapError(fail("The icon did not load")),
     Effect.tapError((error) => Effect.logWarning(error)),

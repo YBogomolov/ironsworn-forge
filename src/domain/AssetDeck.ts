@@ -1,4 +1,5 @@
 import { Schema } from "effect"
+import { SWORD } from "./builtInIcons.ts"
 import { abilities, cardFields, emptyAbilities, moveFields, settingFields } from "./Deck.ts"
 import { libraryIcon } from "./Icon.ts"
 import { lenient, records, text, texts, toInteger, toList, toRecord, toText } from "./lenient.ts"
@@ -51,7 +52,7 @@ export const blankAsset = (): AssetCard => ({
 })
 
 export const AssetDeck = Schema.Struct({
-  ...settingFields({ name: "Ironsworn", backWord: "Ironsworn", backIcon: "lorc/wyvern", backs: true }),
+  ...settingFields({ name: "Ironsworn", backWord: "Ironsworn", backIcon: SWORD, backs: true }),
   ...moveFields,
   cards: records(AssetCard),
 })

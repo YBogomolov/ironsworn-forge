@@ -56,6 +56,10 @@ describe("creditsOf", () => {
     const text = creditsOf({ ...startDeck, backs: false }, credits)
     expect(text).toMatch(/^Icons made by Lorc, Skoll, from game-icons\.net/)
   })
+  it("does not name an author for the sword on the backs", () =>
+    expect(creditsOf({ ...startDeck, backs: true }, credits)).toBe(
+      creditsOf({ ...startDeck, backs: false }, credits),
+    ))
   it("does not name the authors of cards without copies", () => {
     const cards = startDeck.cards.map((card) => ({ ...card, copies: 0 }))
     expect(creditsOf({ ...startDeck, cards, backs: false }, credits)).toBe(credits.layout)

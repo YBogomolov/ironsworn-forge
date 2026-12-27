@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest"
 import { Effect } from "effect"
+import { BUILT_IN_ICONS, SWORD } from "../../src/domain/builtInIcons.ts"
 import { IconLibrary } from "../../src/services/IconLibrary.ts"
 import { answerAll, fakeHttp, fakeStorage, testLayer } from "../layers.ts"
 
@@ -39,10 +40,20 @@ describe("IconLibrary", () => {
     }).pipe(Effect.provide(testLayer(fakeStorage(), http)))
   })
 
+  it.effect("has the sword without a request", () => {
+    const http = fakeHttp(answerAll)
+    return Effect.gen(function* () {
+      const library = yield* IconLibrary
+      expect(yield* library.load([SWORD])).toEqual([])
+      expect((yield* library.shapes).get(SWORD)).toMatch(/^M/)
+      expect(http.requests).toEqual([])
+    }).pipe(Effect.provide(testLayer(fakeStorage(), http)))
+  })
+
   it.effect("starts with a broken storage", () =>
     Effect.gen(function* () {
       const library = yield* IconLibrary
-      expect((yield* library.shapes).size).toBe(0)
+      expect(yield* library.shapes).toEqual(BUILT_IN_ICONS)
     }).pipe(Effect.provide(testLayer(fakeStorage({ "ironsworn-forge-icons": "{" }), fakeHttp(answerAll)))),
   )
 })

@@ -1,4 +1,5 @@
 import { Schema } from "effect"
+import { SWORD } from "./builtInIcons.ts"
 import { cardFields, settingFields } from "./Deck.ts"
 import { libraryIcon } from "./Icon.ts"
 import { lenient, text, toList, toRecord, toText } from "./lenient.ts"
@@ -107,7 +108,7 @@ export const blankDelve = (kind: DelveKind): DelveCard => ({
 export const headerOf = (card: DelveCard): string => card.label.trim() || card.kind
 
 export const DelveDeck = Schema.Struct({
-  ...settingFields({ name: "Delve", backWord: "Delve", backIcon: "lorc/wyvern", backs: false }),
+  ...settingFields({ name: "Delve", backWord: "Delve", backIcon: SWORD, backs: false }),
   cards: lenient(Schema.Array(DelveCard), (input) => toList(input, (item) => item)),
 })
 export type DelveDeck = typeof DelveDeck.Type
