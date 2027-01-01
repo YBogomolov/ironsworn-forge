@@ -455,8 +455,15 @@ dialog .narrow {
 #dlgT .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  /* Without this, a long list makes the rows only as high as the minimum height of a button. */
+  grid-auto-rows: max-content;
   gap: 6px;
   align-content: start;
+}
+#dlgT .list h3 {
+  grid-column: 1/-1;
+  font-size: 14px;
+  margin: 4px 0 0;
 }
 #dlgT .list button {
   text-align: left;

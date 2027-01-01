@@ -46,4 +46,23 @@ describe("creditsOf", () => {
     ))
   it("does not name an author if the deck has no cards", () =>
     expect(creditsOf({ ...startDeck, cards: [], backs: false }, credits)).toBe(credits.layout))
+
+  it("gives the license of each game in a mixed deck", () => {
+    const { startDeck: deck, templates, credits: texts } = MODES.starforged
+    const textFor = (...groups: ReadonlyArray<string>) =>
+      creditsOf(
+        {
+          ...deck,
+          backs: false,
+          cards: groups.flatMap((name) => templates.find(({ group }) => group === name)?.card ?? []),
+        },
+        texts,
+      )
+    const isles = "CC BY-NC-SA 4.0, with possible changes. Not for sale."
+    expect(textFor("Starforged")).not.toContain(isles)
+    expect(textFor("Starforged", "Sundered Isles")).toContain(texts.official)
+    expect(textFor("Starforged", "Sundered Isles", "Sundered Isles").split(isles)).toHaveLength(2)
+    expect(textFor("Sundered Isles")).toContain(texts.layout)
+    expect(textFor("Sundered Isles")).toContain(isles)
+  })
 })

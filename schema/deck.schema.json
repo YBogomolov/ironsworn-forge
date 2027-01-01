@@ -562,6 +562,11 @@
           "type": "string",
           "enum": ["outline", "dark", "white"],
           "description": "How the icon is drawn: white with an outline, dark, or white"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["", "starforged", "sundered-isles"],
+          "description": "The game of the official text, if \"official\" is true. It selects the credits."
         }
       },
       "required": [
@@ -574,7 +579,8 @@
         "official",
         "track",
         "colour",
-        "ink"
+        "ink",
+        "source"
       ],
       "additionalProperties": false
     },

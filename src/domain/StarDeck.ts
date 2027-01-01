@@ -64,6 +64,9 @@ export const Ink = Schema.Literals(["outline", "dark", "white"])
 export type Ink = typeof Ink.Type
 export const isInk = Schema.is(Ink)
 
+/** The game of the official text of a card. Each game has its own license. It is empty if the text is not official. */
+export const StarSource = Schema.Literals(["", ...StarGame.literals])
+
 export const StarCard = Schema.Struct({
   type: text("Path"),
   title: text("New asset"),
@@ -76,6 +79,7 @@ export const StarCard = Schema.Struct({
     return isTintName(colour) || isOwnColour(colour) ? colour : ""
   }),
   ink: lenient(Ink, (input) => (isInk(input) ? input : "outline")),
+  source: lenient(StarSource, (input) => (isStarGame(input) ? input : "")),
   ...cardFields,
 })
 export type StarCard = typeof StarCard.Type
@@ -89,6 +93,7 @@ export const blankStarCard = (): StarCard => ({
   track: null,
   colour: "",
   ink: "outline",
+  source: "",
   icon: libraryIcon(),
   official: false,
 })

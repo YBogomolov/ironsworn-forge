@@ -49,7 +49,7 @@ test("inserts an official card", async ({ page }) => {
   await page.goto("/#starforged")
   await page.getByRole("button", { name: "From official" }).click()
   const dialog = page.getByRole("dialog", { name: "Official cards" })
-  await expect(dialog.locator(".list button")).toHaveCount(87)
+  await expect(dialog.locator(".list button")).toHaveCount(148)
   await dialog.getByRole("searchbox").fill("starship")
   await dialog.locator(".list button").first().click()
   await expect(dialog).toBeHidden()
@@ -58,6 +58,25 @@ test("inserts an official card", async ({ page }) => {
   await expect(title).toHaveValue(/starship/i)
   await expect(title).toBeFocused()
 })
+
+for (const [mode, other, title] of [
+  ["starforged", "Sundered Isles", "Cutthroat"],
+  ["sundered-isles", "Starforged", "Augmented"],
+] as const) {
+  test(`${mode}: inserts an official card of ${other}`, async ({ page }) => {
+    await page.goto(`/#${mode}`)
+    await page.getByRole("button", { name: "From official" }).click()
+    const dialog = page.getByRole("dialog", { name: "Official cards" })
+    await expect(dialog.getByRole("heading")).toHaveCount(2)
+    await expect(dialog.getByRole("heading").last()).toHaveText(other)
+    await dialog.getByRole("searchbox").fill(title)
+    await expect(dialog.getByRole("heading")).toHaveText([other])
+    await dialog.getByRole("button", { name: title }).click()
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(new RegExp(title, "i"))
+    await expect(page).toHaveURL(new RegExp(`#${mode}$`))
+    await expect(cardButtons(page)).toHaveCount(3)
+  })
+}
 
 test("edits a Starforged card", async ({ page }) => {
   await page.goto("/#starforged")

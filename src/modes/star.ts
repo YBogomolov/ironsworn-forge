@@ -5,41 +5,89 @@ import starforgedCards from "../data/starforged.json" with { type: "json" }
 import type { DeckDefaults } from "../domain/Deck.ts"
 import { libraryIcon } from "../domain/Icon.ts"
 import { toRecord } from "../domain/lenient.ts"
-import { type StarCard, type StarDeck, type StarGame, blankStarCard, starDeck } from "../domain/StarDeck.ts"
+import {
+  type StarCard,
+  type StarDeck,
+  type StarGame,
+  blankStarCard,
+  isStarGame,
+  starDeck,
+} from "../domain/StarDeck.ts"
 import { describeStarFit, renderStar, renderStarBack } from "../render/star/card.ts"
 import type { TextFit } from "../render/RenderedCard.ts"
 import type { StarLook } from "../render/star/style.ts"
 import type { Mode, ModeDefinition } from "./Mode.ts"
 import { ASSET_SHEET, ASSET_SIZE, mergeMoves } from "./shared.ts"
 
+interface OfficialSet {
+  readonly name: string
+  readonly cards: ReadonlyArray<object>
+  readonly credit: string
+}
+
+/** The two games are compatible, so each mode offers the official cards of both. */
+const OFFICIAL_SETS: Readonly<Record<StarGame, OfficialSet>> = {
+  starforged: {
+    name: "Starforged",
+    cards: starforgedCards,
+    credit:
+      "Includes text from Ironsworn: Starforged Assets by Shawn Tomkin, tomkinpress.com, CC BY 4.0, with possible changes.",
+  },
+  "sundered-isles": {
+    name: "Sundered Isles",
+    cards: sunderedIslesCards,
+    credit:
+      "Includes text from Sundered Isles Assets by Shawn Tomkin, tomkinpress.com, CC BY-NC-SA 4.0, with possible changes. Not for sale.",
+  },
+}
+
 interface StarOptions<K extends StarLook> {
   readonly id: K
   readonly game: StarGame
-  readonly name: string
+  readonly otherGame: StarGame
   readonly storageKey: string
   readonly backIcon: string
-  readonly officialCards: ReadonlyArray<unknown>
   readonly sampleCards: ReadonlyArray<StarCard>
   readonly types: ReadonlyArray<string>
   readonly iconHint: string
   readonly iconSubjects: string
-  readonly credits: Mode<StarLook>["credits"]
+  readonly layoutCredit: string
 }
 
 const makeStarMode = <K extends StarLook>(
   options: StarOptions<K>,
 ): ModeDefinition<K, StarCard, StarDeck, TextFit> => {
-  const { id, game, name, backIcon, officialCards } = options
+  const { id, game, otherGame, backIcon } = options
+  const { name, credit } = OFFICIAL_SETS[game]
   const defaults: DeckDefaults = { name, backWord: name, backIcon, backs: false }
   const schema = starDeck(game, defaults)
-  const decode = Schema.decodeUnknownSync(schema)
+  const decodeFields = Schema.decodeUnknownSync(schema)
+  /** Older files do not have the source of an official card. It was then the game of the file. */
+  const decode = (input: unknown): StarDeck => {
+    const file = toRecord(input)
+    const source = isStarGame(file["game"]) ? file["game"] : game
+    const deck = decodeFields(file)
+    const cards = deck.cards.map((card) => (card.official && card.source === "" ? { ...card, source } : card))
+    return { ...deck, cards }
+  }
+  const templatesOf = (source: StarGame) => {
+    const official = OFFICIAL_SETS[source].cards.map((card) => ({ ...card, official: true, source }))
+    return decode({ cards: official }).cards.map((card) => ({
+      title: card.title,
+      subtitle: card.type,
+      group: OFFICIAL_SETS[source].name,
+      card,
+    }))
+  }
+  // The cards of the game come first.
+  const templates = [game, otherGame].flatMap(templatesOf)
   return {
     id,
     hash: game,
     name,
     storageKey: options.storageKey,
     startDeck: { ...decode({ cards: [] }), cards: options.sampleCards },
-    decode: (file) => decode(toRecord(file)),
+    decode,
     encode: Schema.encodeSync(schema),
     blank: blankStarCard,
     newCards: [{ label: "New card", make: ({ type, colour }) => ({ ...blankStarCard(), type, colour }) }],
@@ -55,16 +103,16 @@ const makeStarMode = <K extends StarLook>(
     zoom: 1.7,
     sheet: ASSET_SHEET,
     fonts: ["Proxima Nova Condensed", "Poster Gothic Round Heavy", "Poster Gothic Round Bold"],
-    templates: decode({ cards: officialCards }).cards.map((card) => ({
-      title: card.title,
-      subtitle: card.type,
-      card: { ...card, official: true },
-    })),
-    templateHint: `Search the ${officialCards.length} official assets`,
+    templates,
+    templateHint: `Search ${templates.length} official assets`,
     types: options.types,
     iconHint: options.iconHint,
     iconSubjects: options.iconSubjects.split(" "),
-    credits: options.credits,
+    credits: {
+      official: credit,
+      layout: options.layoutCredit,
+      borrowed: ({ source }) => (source === otherGame ? OFFICIAL_SETS[source].credit : undefined),
+    },
   }
 }
 
@@ -78,19 +126,14 @@ const COMPANION_TRACK: StarCard["track"] = {
 export const starforgedMode: Mode<"starforged"> = makeStarMode({
   id: "starforged",
   game: "starforged",
-  name: "Starforged",
+  otherGame: "sundered-isles",
   storageKey: "starforged-forge-v1",
   backIcon: "lorc/ringed-planet",
-  officialCards: starforgedCards,
   types: ["Command Vehicle", "Module", "Support Vehicle", "Path", "Companion", "Deed"],
   iconHint: "rocket",
   iconSubjects:
     "spaceship rocket robot laser planet star helmet satellite radar engine gear circuit alien gun shield crystal skull eye brain dna medical wrench",
-  credits: {
-    official:
-      "Includes text from Ironsworn: Starforged Assets by Shawn Tomkin, tomkinpress.com, CC BY 4.0, with possible changes.",
-    layout: "Card layout after Ironsworn: Starforged Assets by Shawn Tomkin.",
-  },
+  layoutCredit: "Card layout after Ironsworn: Starforged Assets by Shawn Tomkin.",
   sampleCards: [
     {
       ...blankStarCard(),
@@ -141,19 +184,14 @@ export const starforgedMode: Mode<"starforged"> = makeStarMode({
 export const islesMode: Mode<"isles"> = makeStarMode({
   id: "isles",
   game: "sundered-isles",
-  name: "Sundered Isles",
+  otherGame: "starforged",
   storageKey: "sundered-isles-forge-v1",
   backIcon: "lorc/compass",
-  officialCards: sunderedIslesCards,
   types: ["Command Vehicle", "Incidental Vehicle", "Module", "Support Vehicle", "Path", "Companion", "Deed"],
   iconHint: "anchor",
   iconSubjects:
     "ship anchor sail cannon compass map sword pistol skull kraken fish shark bird island wave treasure coin rope flag ghost moon storm",
-  credits: {
-    official:
-      "Includes text from Sundered Isles Assets by Shawn Tomkin, tomkinpress.com, CC BY-NC-SA 4.0, with possible changes. Not for sale.",
-    layout: "Card layout after Sundered Isles Assets by Shawn Tomkin.",
-  },
+  layoutCredit: "Card layout after Sundered Isles Assets by Shawn Tomkin.",
   sampleCards: [
     {
       ...blankStarCard(),

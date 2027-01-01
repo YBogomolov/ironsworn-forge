@@ -98,3 +98,14 @@ for (const [name, width, height] of [
     await expect(dialog).toBeHidden()
   })
 }
+
+test("the list of official cards shows the full text of each button", async ({ page }) => {
+  await page.goto("/#starforged")
+  await page.getByRole("button", { name: "From official" }).click()
+  const buttons = page.locator("#dlgT .list button")
+  await expect(buttons).toHaveCount(148)
+  const cut = await buttons.evaluateAll(
+    (all) => all.filter((button) => button.scrollHeight > button.clientHeight).length,
+  )
+  expect(cut).toBe(0)
+})

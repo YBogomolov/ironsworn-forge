@@ -1,4 +1,5 @@
 import type { AssetCard, AssetDeck } from "../domain/AssetDeck.ts"
+import type { CreditTexts } from "../domain/credits.ts"
 import type { DelveCard, DelveDeck } from "../domain/DelveDeck.ts"
 import type { StarCard, StarDeck } from "../domain/StarDeck.ts"
 import type { RenderContext, RenderedCard, TextFit } from "../render/RenderedCard.ts"
@@ -38,6 +39,8 @@ export interface PageSize {
 export interface Template<Card> {
   readonly title: string
   readonly subtitle: string
+  /** The heading in the list, if a mode has the official cards of more than one game */
+  readonly group?: string
   readonly card: Card
 }
 
@@ -75,7 +78,7 @@ export interface ModeDefinition<Id extends ModeId, Card, Deck, Fit> {
   readonly types: ReadonlyArray<string>
   readonly iconHint: string
   readonly iconSubjects: ReadonlyArray<string>
-  readonly credits: { readonly official: string; readonly layout: string }
+  readonly credits: CreditTexts<Card>
 }
 
 export type Mode<K extends ModeId> = ModeDefinition<K, CardOf<K>, DeckIn<K>, FitOf<K>>

@@ -115,17 +115,24 @@ export const templateDialog = ({ state, editor, run }: View): TemplateResult => 
   const dialog = state.dialog.kind === "templates" ? state.dialog : null
   const results = (query: string) =>
     readActive(state, (_, mode) =>
-      mode.templates.flatMap(({ title, subtitle }, i) =>
-        `${title} ${subtitle}`.toLowerCase().includes(query.toLowerCase())
+      mode.templates.flatMap(({ title, subtitle, group = "" }, i) =>
+        `${title} ${subtitle} ${group}`.toLowerCase().includes(query.toLowerCase())
           ? [
-              html`<button type="button" @click=${() => run(editor.addTemplate(i))}>${title}<span>${subtitle}</span></button>`,
+              {
+                group,
+                button: html`<button type="button" @click=${() => run(editor.addTemplate(i))}>${title}<span>${subtitle}</span></button>`,
+              },
             ]
           : [],
       ),
     )
   const listView = (query: string) => {
-    const matches = results(query)
-    return matches.length > 0 ? matches : html`<p>No card matches.</p>`
+    const groups = [...Map.groupBy(results(query), ({ group }) => group)]
+    if (groups.length === 0) return html`<p>No card matches.</p>`
+    return groups.map(
+      ([group, cards]) =>
+        html`${group ? html`<h3>${group}</h3>` : nothing}${cards.map(({ button }) => button)}`,
+    )
   }
   return html`<dialog id="dlgT" aria-label="Official cards" tabindex="-1" ?data-open=${dialog !== null} @close=${() => run(editor.closeDialog)}>${
     dialog

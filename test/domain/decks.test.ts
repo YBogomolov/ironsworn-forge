@@ -74,11 +74,24 @@ describe("official cards", () => {
   it.each([
     ["asset", 78],
     ["delve", 20],
-    ["starforged", 87],
-    ["isles", 61],
+    ["starforged", 148],
+    ["isles", 148],
   ] as const)("%s has %i cards", (id, count) => {
     const { templates } = MODES[id]
     expect(templates).toHaveLength(count)
     expect(templates.every(({ title, card }) => title !== "" && card.official)).toBe(true)
+  })
+
+  it("keep the source of a Starforged or Sundered Isles card", () => {
+    const sources = (id: "starforged" | "isles", file: object) =>
+      MODES[id].decode(file).cards.map(({ source }) => source)
+    const cards = [{ official: true }, { official: true, source: "starforged" }, { title: "Own" }]
+    expect(sources("isles", { cards })).toEqual(["sundered-isles", "starforged", ""])
+    // An appended file of the other game
+    expect(sources("starforged", { game: "sundered-isles", cards })).toEqual([
+      "sundered-isles",
+      "starforged",
+      "",
+    ])
   })
 })
