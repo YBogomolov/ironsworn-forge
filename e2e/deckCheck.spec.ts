@@ -64,6 +64,14 @@ for (const [mode, json] of modes) {
   })
 }
 
+test("the example decks in AGENTS.md have no problem", async () => {
+  const text = await readFile(join(ROOT, "AGENTS.md"), "utf8")
+  const decks = [...text.matchAll(/```json\n(.*?)```/gs)].map(([, json = ""]) => json)
+  const reports = await Promise.all(decks.map((json) => check(json)))
+  expect(reports.map(({ mode }) => mode)).toEqual(["starforged", "delve"])
+  expect(reports.filter(hasProblem)).toEqual([])
+})
+
 test("finds an invalid value and unknown icons", async () => {
   const report = await check(
     deck([

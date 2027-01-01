@@ -111,6 +111,8 @@ The Ironsworn and Delve cards use Minion Pro, Modesto Poster and Modesto Expande
 
 ## Files
 
+AI agents read the short instructions in [`AGENTS.md`](AGENTS.md).
+
 | Folder          | Content                                                                       |
 | --------------- | ----------------------------------------------------------------------------- |
 | `src/domain/`   | Schemas of the decks and pure functions: text markup, history, search         |
