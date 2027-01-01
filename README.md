@@ -27,6 +27,21 @@ Do not open `index.html` as a file. The browser does not load the modules of the
 
 The workflow in `.github/workflows/deploy.yml` checks, builds and publishes the site at `https://<user>.github.io/<repository>/`. If a check fails, the published site does not change.
 
+## Publish to itch.io
+
+The same workflow can also publish the site to an itch.io project. Without the variable `ITCH_TARGET`, it skips this job.
+
+1. On itch.io, create a project and set **Kind of project** to **HTML**.
+2. On the [API keys page](https://itch.io/user/settings/api-keys) of itch.io, generate a key.
+3. In the repository, open **Settings → Secrets and variables → Actions**.
+4. Add the key as a secret with the name `BUTLER_API_KEY`.
+5. Add a variable with the name `ITCH_TARGET` and the value `<user>/<project>` from the address of the itch.io project.
+6. Push to the `main` branch.
+7. After the first upload, open **Edit project** on itch.io and select **This file will be played in the browser** for the `html5` upload.
+8. If the project has an older upload, delete it.
+
+If the upload to itch.io fails, the GitHub Pages site still gets the new version.
+
 ## Develop
 
 | Command              | Result                                                              |

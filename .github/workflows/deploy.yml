@@ -38,6 +38,13 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && vars.ITCH_TARGET != ''
+        with:
+          name: itch
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
 
   deploy:
     if: github.ref == 'refs/heads/main'
@@ -52,3 +59,33 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # This job runs only if the repository has the variable ITCH_TARGET, for example "user/project".
+  itch:
+    if: github.ref == 'refs/heads/main' && vars.ITCH_TARGET != ''
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUTLER_VERSION: 15.32.0
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: itch
+          path: dist
+      - name: Install butler
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/butler.zip" \
+            "https://broth.itch.zone/butler/linux-amd64/$BUTLER_VERSION/archive/default"
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+      - name: Publish to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::The secret BUTLER_API_KEY is missing."
+            exit 1
+          fi
+          "$RUNNER_TEMP/butler/butler" push dist "$ITCH_TARGET:html5" --userversion "${GITHUB_SHA::7}" --if-changed
