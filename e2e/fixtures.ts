@@ -3,7 +3,14 @@ import { type Page, type Route, test as base, expect } from "@playwright/test"
 const ICON =
   '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h512v512H0z"/><path fill="#fff" d="M100 100h300v300z"/></svg>'
 const INDEX = {
-  files: ["/lorc/cat.svg", "/lorc/sword.svg", "/delapouite/katana.svg"].map((name) => ({ name })),
+  files: [
+    "/lorc/cat.svg",
+    "/lorc/broadsword.svg",
+    "/delapouite/katana.svg",
+    "/delapouite/spaceship.svg",
+    "/delapouite/starfighter.svg",
+    "/delapouite/city-car.svg",
+  ].map((name) => ({ name })),
 }
 
 const headers = { "access-control-allow-origin": "*" }

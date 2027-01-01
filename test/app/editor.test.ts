@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@effect/vitest"
+import { describe, expect, it, vi } from "@effect/vitest"
 import { Effect } from "effect"
 import { TestClock } from "effect/testing"
 import { Editor } from "../../src/app/Editor.ts"
@@ -167,12 +167,15 @@ describe("Editor", () => {
       Effect.gen(function* () {
         const editor = yield* Editor
         yield* editor.openIcons("card")
+        yield* Effect.promise(() => vi.waitFor(() => expect(editor.current().iconIndex).toHaveLength(2)))
+        yield* editor.toggleIconTag("Mammal")
+        expect((yield* editor.state).dialog).toMatchObject({ applied: "", status: "ready", tags: ["Mammal"] })
+        yield* editor.toggleIconTag("Mammal")
         yield* editor.typeIconQuery("cat")
-        expect((yield* editor.state).iconIndex).toEqual([])
+        expect((yield* editor.state).dialog).toMatchObject({ query: "cat", applied: "", tags: [] })
         yield* TestClock.adjust("200 millis")
-        const { dialog, iconIndex } = yield* editor.state
+        const { dialog } = yield* editor.state
         expect(dialog).toMatchObject({ applied: "cat", status: "ready" })
-        expect(iconIndex).toHaveLength(2)
         yield* editor.chooseLibraryIcon("lorc/cat")
         const after = yield* editor.state
         expect(after.dialog.kind).toBe("none")

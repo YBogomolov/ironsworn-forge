@@ -322,6 +322,9 @@ dialog .top {
   padding: 12px;
   border-bottom: 1px solid var(--line);
 }
+dialog .top button {
+  flex: none;
+}
 dialog .chips {
   padding: 10px 12px 0;
 }
@@ -340,7 +343,48 @@ dialog .list {
   gap: 8px;
   align-content: start;
 }
+#dlgI .hint {
+  margin: 0;
+  padding: 8px 12px;
+}
+#dlgI .browser {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+#dlgI .tags {
+  overflow: auto;
+  padding: 8px;
+  border-right: 1px solid var(--line);
+}
+#dlgI .tags button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border-color: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+#dlgI .tags button[aria-pressed="true"] {
+  background: var(--sel);
+  border-color: var(--line);
+  font-weight: 600;
+}
+#dlgI .tags span {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+#dlgI .tags .clear {
+  color: var(--hot);
+}
 .ic {
+  /* The browser draws only the visible buttons of the long list. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px auto 100px;
   padding: 6px;
   font-size: 12px;
   line-height: 1.2;
@@ -366,11 +410,6 @@ dialog .list {
 .ic img {
   mix-blend-mode: screen;
 } /* the library draws white on black: only the white stays */
-#dlgI .note {
-  grid-column: 1/-1;
-  margin: 4px 0;
-  color: var(--mute);
-}
 #dlgI .list h3 {
   grid-column: 1/-1;
   font-size: 14px;
@@ -531,6 +570,29 @@ footer a {
   #modes a {
     padding: 5px 8px;
     font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  #dlgI .browser {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  #dlgI .tags {
+    display: flex;
+    gap: 6px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  #dlgI .tags button {
+    flex: none;
+    width: auto;
+    border-color: var(--line);
+  }
+  #dlgI .chips {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  #dlgI .chips button {
+    flex: none;
   }
 }
 /* A phone is too narrow for one row, so the modes have their own row. */

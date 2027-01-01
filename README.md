@@ -76,7 +76,11 @@ The page underlines the names of all moves in the Starforged playkit. You can ad
 
 ## Icons
 
-The icon search uses the official library of [game-icons.net](https://game-icons.net), [`game-icons/icons`](https://github.com/game-icons/icons). The browser reads it through the public jsDelivr API. The list of names loads at the first search, and each icon loads when the page shows it.
+The icon search uses the official library of [game-icons.net](https://game-icons.net), [`game-icons/icons`](https://github.com/game-icons/icons). The browser reads it through the public jsDelivr API. The list of names loads when the icon dialog opens, and each icon loads when the page shows it.
+
+The dialog shows all icons. To make the list smaller, type a word or select tags. An icon must have all the selected tags. A search also finds icons through their tags and through the related words in `src/domain/iconSynonyms.ts`. To see the tags of an icon, point to it.
+
+The tags are also from game-icons.net. The browser cannot read them from that site, so `src/data/icon-tags.json` contains a copy. To update the copy, run `npm run icon-tags`. New icons have no tags until the update, but a search finds them by name.
 
 The browser keeps the icons that your decks use. Those icons continue to work without a connection.
 
@@ -103,4 +107,4 @@ The code is under the [MIT License](LICENSE). The license does not apply to the 
 
 ## Credits
 
-This is an unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, [tomkinpress.com](https://tomkinpress.com). The text of the official cards is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with one exception. The Sundered Isles text in `src/data/sundered-isles.json` is used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Do not sell cards that contain it. The icons are from [game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+This is an unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, [tomkinpress.com](https://tomkinpress.com). The text of the official cards is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with one exception. The Sundered Isles text in `src/data/sundered-isles.json` is used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Do not sell cards that contain it. The icons and their tags are from [game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

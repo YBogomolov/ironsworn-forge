@@ -39,7 +39,6 @@ import {
 const MODE_KEY = "ironsworn-forge-mode"
 const COMMIT_DELAY = Duration.millis(500)
 const SEARCH_DELAY = Duration.millis(200)
-const RESULT_PAGE = 120
 
 type Transition = (state: AppState) => AppState
 
@@ -94,8 +93,10 @@ export interface EditorShape {
   readonly openIcons: (target: IconTarget) => Effect.Effect<void>
   /** Searches after a short pause. */
   readonly typeIconQuery: (query: string) => Effect.Effect<void>
+  /** Starts a new search immediately, without selected tags. */
   readonly searchIcons: (query: string) => Effect.Effect<void>
-  readonly showMoreIcons: Effect.Effect<void>
+  readonly toggleIconTag: (tag: string) => Effect.Effect<void>
+  readonly clearIconTags: Effect.Effect<void>
   readonly chooseLibraryIcon: (ref: string) => Effect.Effect<void>
   readonly chooseOwnIcon: (icon: OwnIcon) => Effect.Effect<void>
   readonly addOwnIcons: (files: ReadonlyArray<File>) => Effect.Effect<void>
@@ -179,6 +180,7 @@ const make = Effect.gen(function* () {
   const typography = yield* Typography
   const pendingCommit = yield* FiberHandle.make<void, never>()
   const pendingSearch = yield* FiberHandle.make<void, never>()
+  const pendingIndex = yield* FiberHandle.make<void, never>()
 
   const loadSession = <K extends ModeId>(id: K): Effect.Effect<Session.Session<K>> => {
     const mode = MODES[id]
@@ -330,15 +332,9 @@ const make = Effect.gen(function* () {
     return file
   })
 
-  const applySearch = Effect.gen(function* () {
-    const { dialog, iconIndex } = yield* state
-    if (dialog.kind !== "icons") return
-    const applied = dialog.query.trim()
-    const needsIndex = applied !== "" && iconIndex.length === 0
-    yield* update((before) =>
-      updateIconDialog(before, { applied, limit: RESULT_PAGE, status: needsIndex ? "loading" : "ready" }),
-    )
-    if (!needsIndex) return
+  const loadIndex = Effect.gen(function* () {
+    if ((yield* state).iconIndex.length > 0) return
+    yield* update((before) => updateIconDialog(before, { status: "loading" }))
     const index = yield* Effect.result(library.index)
     yield* update((before) =>
       Result.match(index, {
@@ -347,9 +343,19 @@ const make = Effect.gen(function* () {
       }),
     )
   })
+  /** More typing does not stop a download that runs. */
+  const loadIndexOnce = FiberHandle.run(pendingIndex, loadIndex, { onlyIfMissing: true })
+
+  const applySearch = update((before) =>
+    before.dialog.kind === "icons"
+      ? updateIconDialog(before, { applied: before.dialog.query.trim() })
+      : before,
+  ).pipe(Effect.andThen(loadIndexOnce))
+  /** A new search for all icons with this word */
   const searchIcons = (query: string) =>
-    update((before) => updateIconDialog(before, { query })).pipe(
-      Effect.andThen(FiberHandle.run(pendingSearch, applySearch)),
+    FiberHandle.clear(pendingSearch).pipe(
+      Effect.andThen(update((before) => updateIconDialog(before, { query, tags: [] }))),
+      Effect.andThen(applySearch),
       Effect.asVoid,
     )
 
@@ -483,11 +489,12 @@ const make = Effect.gen(function* () {
           target,
           query: "",
           applied: "",
-          limit: RESULT_PAGE,
+          tags: [],
           status: "ready",
           message: "",
         },
       }))
+      yield* loadIndexOnce
     }),
     typeIconQuery: (query) =>
       update((before) => updateIconDialog(before, { query })).pipe(
@@ -497,11 +504,15 @@ const make = Effect.gen(function* () {
         Effect.asVoid,
       ),
     searchIcons,
-    showMoreIcons: update((before) =>
-      before.dialog.kind === "icons"
-        ? updateIconDialog(before, { limit: before.dialog.limit + 2 * RESULT_PAGE })
-        : before,
-    ),
+    toggleIconTag: (tag) =>
+      update((before) => {
+        if (before.dialog.kind !== "icons") return before
+        const { tags } = before.dialog
+        return updateIconDialog(before, {
+          tags: tags.includes(tag) ? tags.filter((other) => other !== tag) : [...tags, tag],
+        })
+      }),
+    clearIconTags: update((before) => updateIconDialog(before, { tags: [] })),
     chooseLibraryIcon: Effect.fn("Editor.chooseLibraryIcon")(function* (iconRef: string) {
       yield* chooseIcon({ ref: iconRef, art: null }, { backIcon: iconRef, backOwn: null })
       const failed = yield* loadIcons

@@ -6,7 +6,7 @@
 import { Cache, Context, Duration, Effect, Exit, Layer, Option, Predicate, Ref, Schema } from "effect"
 import { BUILT_IN_ICONS } from "../domain/builtInIcons.ts"
 import { isIconReference } from "../domain/Icon.ts"
-import type { IndexedIcon } from "../domain/iconSearch.ts"
+import { type IndexedIcon, refOf } from "../domain/iconSearch.ts"
 import { BrowserStorage } from "./BrowserStorage.ts"
 import { Http } from "./Http.ts"
 import { readLibraryShape } from "./svg.ts"
@@ -37,7 +37,7 @@ export interface IconLibraryShape {
   readonly shapes: Effect.Effect<Shapes>
   /** Loads the icons that are not loaded yet. Gives the references that did not load. */
   readonly load: (refs: ReadonlyArray<string>) => Effect.Effect<ReadonlyArray<string>>
-  /** The names of all icons. A failure is not kept, so that the next call tries again. */
+  /** The names and tags of all icons. A failure is not kept, so that the next call tries again. */
   readonly index: Effect.Effect<ReadonlyArray<IndexedIcon>, IconLibraryError>
 }
 
@@ -96,7 +96,7 @@ const make = Effect.gen(function* () {
     Effect.flatMap(Schema.decodeEffect(PackageIndex)),
     Effect.mapError(fail("The icon index did not load")),
     Effect.map(({ files }) =>
-      files.flatMap(({ name }): ReadonlyArray<IndexedIcon> => {
+      files.flatMap(({ name }): ReadonlyArray<Pick<IndexedIcon, "author" | "name">> => {
         const [, author, icon] = ICON_FILE.exec(name) ?? []
         // "badges" has no named author, and the licence needs one.
         return author === undefined || icon === undefined || author === "badges"
@@ -106,7 +106,23 @@ const make = Effect.gen(function* () {
     ),
     Effect.withSpan("IconLibrary.fetchIndex"),
   )
-  const index = yield* Cache.makeWith(() => fetchIndex, { capacity: 1, timeToLive: keepSuccess })
+  // The tags are in their own file, because only the icon dialog needs them.
+  const readTags = Effect.tryPromise({
+    try: () => import("../data/icon-tags.json"),
+    catch: fail("The icon tags did not load"),
+  }).pipe(
+    Effect.map(({ default: tags }) => {
+      const byIcon = new Map<string, ReadonlyArray<string>>()
+      for (const [tag, refs] of Object.entries(tags)) {
+        for (const ref of refs) byIcon.set(ref, [...(byIcon.get(ref) ?? []), tag])
+      }
+      return byIcon
+    }),
+  )
+  const taggedIndex = Effect.all([fetchIndex, readTags], { concurrency: "unbounded" }).pipe(
+    Effect.map(([icons, tags]) => icons.map((icon) => ({ ...icon, tags: tags.get(refOf(icon)) ?? [] }))),
+  )
+  const index = yield* Cache.makeWith(() => taggedIndex, { capacity: 1, timeToLive: keepSuccess })
 
   return IconLibrary.of({
     shapes: Ref.get(shapes),

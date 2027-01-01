@@ -1,7 +1,9 @@
 import { type TemplateResult, html, nothing } from "lit-html"
+import { guard } from "lit-html/directives/guard.js"
+import { keyed } from "lit-html/directives/keyed.js"
 import { type IconDialog, readActive } from "../app/State.ts"
 import { authorName } from "../domain/Icon.ts"
-import { refOf, searchIcons, searchWords } from "../domain/iconSearch.ts"
+import { type IndexedIcon, countTags, refOf, searchIcons, searchWords } from "../domain/iconSearch.ts"
 import { MODES } from "../modes/registry.ts"
 import { artImage } from "../render/icon.ts"
 import { iconUrl } from "../services/IconLibrary.ts"
@@ -9,13 +11,15 @@ import { syncValue } from "./directives.ts"
 import { clickOn, textOf } from "./dom.ts"
 import type { View } from "./View.ts"
 
-const statusText = ({ applied, status }: IconDialog, resultCount: number): string => {
-  if (!applied) return "Type a word or click a subject to search the icons of game-icons.net."
-  if (status === "loading") return "The search loads."
+const plural = (count: number): string => `${count} ${count === 1 ? "icon" : "icons"}`
+
+const statusText = ({ status, message }: IconDialog, count: number): string => {
+  if (message) return message
+  if (status === "loading") return "The icons load."
   if (status === "failed") {
     return "The connection to the icon library failed. Search again to try again. You can still use your own icons."
   }
-  return resultCount === 0 ? "No icon matches. Try a shorter word, or add your own icons." : ""
+  return count === 0 ? "No icon matches. Try another word, or add your own icons." : plural(count)
 }
 
 const ownIconsView = ({ state, editor, run }: View, query: string): TemplateResult | typeof nothing => {
@@ -30,17 +34,49 @@ const ownIconsView = ({ state, editor, run }: View, query: string): TemplateResu
     <h3>game-icons.net</h3>`
 }
 
-const iconResults = (view: View, dialog: IconDialog): TemplateResult => {
-  const { state, editor, run } = view
-  const results = searchIcons(state.iconIndex, dialog.applied)
-  const status = statusText(dialog, results.length)
-  return html`${ownIconsView(view, dialog.applied)}
-    ${results.slice(0, dialog.limit).map((icon) => {
-      const ref = refOf(icon)
-      return html`<button type="button" class="ic" title="${icon.name} by ${authorName(icon.author)}" @click=${() => run(editor.chooseLibraryIcon(ref))}><span><img src=${iconUrl(ref)} alt="" loading="lazy" width="42" height="42"></span>${icon.name.replaceAll("-", " ")}</button>`
-    })}
-    ${results.length > dialog.limit ? html`<button type="button" @click=${() => run(editor.showMoreIcons)}>Show more of ${results.length}</button>` : nothing}
-    ${status ? html`<p class="note">${status}</p>` : nothing}`
+/** The tooltip has the tags, because they lead to similar icons. */
+const describeIcon = ({ name, author, tags }: IndexedIcon): string =>
+  [`${name} by ${authorName(author)}`, ...(tags.length > 0 ? [`Tags: ${tags.join("; ")}`] : [])].join("\n")
+
+const iconButtons = ({ editor, run }: View, icons: ReadonlyArray<IndexedIcon>) =>
+  icons.map((icon) => {
+    const ref = refOf(icon)
+    return html`<button type="button" class="ic" title=${describeIcon(icon)} @click=${() => run(editor.chooseLibraryIcon(ref))}><span><img src=${iconUrl(ref)} alt="" loading="lazy" width="42" height="42"></span>${icon.name.replaceAll("-", " ")}</button>`
+  })
+
+/** The tags that make the result smaller, with the number of icons that stay */
+const tagFilter = (
+  { editor, run }: View,
+  selected: ReadonlyArray<string>,
+  icons: ReadonlyArray<IndexedIcon>,
+) => {
+  const counts = countTags(icons)
+  const tagButton = (tag: string, count: number | undefined) =>
+    html`<button type="button" aria-pressed=${count === undefined ? "true" : "false"} @click=${() => run(editor.toggleIconTag(tag))}>${tag}<span>${count ?? "×"}</span></button>`
+  return html`<div class="tags" role="group" aria-label="Tags">
+    ${selected.length > 0 ? html`<button type="button" class="clear" @click=${() => run(editor.clearIconTags)}>Clear tags</button>` : nothing}
+    ${selected.map((tag) => tagButton(tag, undefined))}
+    ${counts.filter(([tag, count]) => !selected.includes(tag) && count < icons.length).map(([tag, count]) => tagButton(tag, count))}
+  </div>`
+}
+
+const iconBrowser = (view: View, dialog: IconDialog): TemplateResult => {
+  const { applied, tags } = dialog
+  const { named, related } = searchIcons(view.state.iconIndex, { query: applied, tags })
+  const icons = [...named, ...related]
+  // Another result starts at the top, so it gets a new list.
+  return html`<p class="hint" role="status">${statusText(dialog, icons.length)}</p>
+    <div class="browser">
+      ${tagFilter(view, tags, icons)}
+      ${keyed(
+        [applied, ...tags].join("\n"),
+        html`<div class="list">
+          ${tags.length === 0 ? ownIconsView(view, applied) : nothing}
+          ${iconButtons(view, named)}
+          ${related.length > 0 ? html`<h3>Related, by tag</h3>${iconButtons(view, related)}` : nothing}
+        </div>`,
+      )}
+    </div>`
 }
 
 export const iconDialog = (view: View): TemplateResult => {
@@ -60,8 +96,7 @@ export const iconDialog = (view: View): TemplateResult => {
             <button type="button" @click=${() => run(editor.closeDialog)}>Close</button>
           </div>
           <div class="chips btns">${mode.iconSubjects.map((subject) => html`<button type="button" @click=${() => run(editor.searchIcons(subject))}>${subject}</button>`)}</div>
-          <p class="hint" role="status" style="padding:0 12px">${dialog.message}</p>
-          <div class="list">${iconResults(view, dialog)}</div>`
+          ${guard([state.iconIndex, state.ownIcons, dialog.applied, dialog.tags, dialog.status, dialog.message], () => iconBrowser(view, dialog))}`
       : nothing
   }</dialog>`
 }

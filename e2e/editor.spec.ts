@@ -113,6 +113,27 @@ test("searches game-icons.net", async ({ page }) => {
   await expect.poll(() => storedDeck(page, "asset-forge-v1")).toContain('"ref":"lorc/cat"')
 })
 
+test("shows all icons, and finds similar icons through their tags", async ({ page }) => {
+  await page.goto("/#starforged")
+  await page.getByRole("button", { name: "Choose icon" }).click()
+  const dialog = page.getByRole("dialog", { name: "Icon library" })
+  const icons = dialog.locator(".list .ic")
+  await expect(icons).toHaveCount(6)
+  await expect(dialog.getByRole("status")).toHaveText("6 icons")
+
+  await dialog.getByRole("button", { name: "Vehicle" }).click()
+  await expect(icons).toHaveCount(3)
+  await dialog.getByRole("button", { name: "Space 2" }).click()
+  await expect(icons).toHaveText(["spaceship", "starfighter"])
+  await expect(icons.first()).toHaveAttribute("title", /Tags: .*Space; Vehicle/)
+  await dialog.getByRole("button", { name: "Clear tags" }).click()
+  await expect(icons).toHaveCount(6)
+
+  await dialog.getByRole("button", { name: "spaceship", exact: true }).first().click()
+  await expect(icons).toHaveText(["spaceship", "starfighter"])
+  await expect(dialog.getByRole("heading")).toHaveText("Related, by tag")
+})
+
 test("adds an icon of the user and changes its style", async ({ page }) => {
   await page.goto("/#assets")
   await page.getByRole("button", { name: "Choose icon" }).click()

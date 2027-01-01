@@ -23,7 +23,8 @@ export interface IconDialog {
   readonly query: string
   /** The query of the visible result. It follows the search field after a short time. */
   readonly applied: string
-  readonly limit: number
+  /** The selected tags. The visible icons have all of them. */
+  readonly tags: ReadonlyArray<string>
   readonly status: "ready" | "loading" | "failed"
   readonly message: string
 }

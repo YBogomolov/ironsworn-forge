@@ -27,7 +27,11 @@ describe("IconLibrary", () => {
       expect((yield* Effect.flip(library.index)).message).toBe("The icon index did not load")
       isOnline = true
       expect(yield* library.load(["lorc/cat"])).toEqual([])
-      expect(yield* library.index).toHaveLength(2)
+      expect(yield* library.index).toContainEqual({
+        author: "lorc",
+        name: "cat",
+        tags: ["Ancient Egypt", "Animal", "Arimaa", "Mammal"],
+      })
     }).pipe(Effect.provide(testLayer(fakeStorage(), http)))
   })
 

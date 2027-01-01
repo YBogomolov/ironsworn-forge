@@ -22,7 +22,7 @@ export interface AppActions {
   readonly readDeck: (file: File, use: FileUse) => void
 }
 
-const FOOTER = html`<footer>An unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, <a href="https://tomkinpress.com">tomkinpress.com</a>. The official card text is used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and the Sundered Isles text is used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. The icons are from <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Your decks stay in this browser.</footer>`
+const FOOTER = html`<footer>An unofficial fan tool. Ironsworn, Ironsworn: Delve, Ironsworn: Starforged and Sundered Isles are by Shawn Tomkin, <a href="https://tomkinpress.com">tomkinpress.com</a>. The official card text is used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and the Sundered Isles text is used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. The icons and their tags are from <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Your decks stay in this browser.</footer>`
 
 const formPanel = ({ state, editor, run }: View, preview: Preview<ModeId>): TemplateResult => {
   const draw = <K extends ModeId>(id: K, fit: Preview<K>["fit"]) =>

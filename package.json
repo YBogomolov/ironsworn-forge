@@ -17,7 +17,8 @@
     "e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "prepare": "husky",
-    "references": "node --experimental-strip-types e2e/official/updateReferences.ts"
+    "references": "node --experimental-strip-types e2e/official/updateReferences.ts",
+    "icon-tags": "node --experimental-strip-types scripts/updateIconTags.ts"
   },
   "dependencies": {
     "effect": "^4.2.2",

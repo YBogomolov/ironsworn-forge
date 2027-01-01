@@ -16,5 +16,5 @@
       }
     ]
   },
-  "include": ["test", "e2e", "*.config.ts", "*.config.js", "src"]
+  "include": ["test", "e2e", "scripts", "*.config.ts", "*.config.js", "src"]
 }

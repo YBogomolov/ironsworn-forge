@@ -2,7 +2,6 @@ import { describe, expect, it } from "@effect/vitest"
 import { Result } from "effect"
 import { creditsOf } from "../../src/domain/credits.ts"
 import { deckFileName, parseDeckFile } from "../../src/domain/deckFile.ts"
-import { searchIcons } from "../../src/domain/iconSearch.ts"
 import { MODES } from "../../src/modes/registry.ts"
 
 describe("parseDeckFile", () => {
@@ -33,21 +32,6 @@ describe("deckFileName", () => {
     expect(deckFileName("../Большая: охота 1")).toBe("Большая охота 1.json")
     expect(deckFileName("???")).toBe("deck.json")
   })
-})
-
-describe("searchIcons", () => {
-  const index = [
-    { author: "lorc", name: "swordfish" },
-    { author: "delapouite", name: "two-handed-sword" },
-    { author: "lorc", name: "sword" },
-    { author: "lorc", name: "cat" },
-  ]
-  const names = (query: string) => searchIcons(index, query).map(({ name }) => name)
-  it("puts complete words first", () =>
-    expect(names("sword")).toEqual(["sword", "two-handed-sword", "swordfish"]))
-  it("needs all words", () => expect(names("Two sword")).toEqual(["two-handed-sword"]))
-  it("finds authors", () => expect(names("lorc cat")).toEqual(["cat"]))
-  it("finds nothing without a word", () => expect(names(" ")).toEqual([]))
 })
 
 describe("creditsOf", () => {
