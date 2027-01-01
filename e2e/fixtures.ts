@@ -16,7 +16,7 @@ const INDEX = {
 const headers = { "access-control-allow-origin": "*" }
 
 /** The tests do not use the internet: the icons are fakes, and other requests fail. */
-const answer = (route: Route): Promise<void> => {
+export const answer = (route: Route): Promise<void> => {
   const { hostname } = new URL(route.request().url())
   if (hostname === "127.0.0.1") return route.continue()
   if (hostname === "data.jsdelivr.com") return route.fulfill({ json: INDEX, headers })

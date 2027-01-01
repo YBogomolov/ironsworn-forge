@@ -29,14 +29,15 @@ The workflow in `.github/workflows/deploy.yml` checks, builds and publishes the 
 
 ## Develop
 
-| Command             | Result                                                              |
-| ------------------- | ------------------------------------------------------------------- |
-| `npm run dev`       | Starts a development server                                         |
-| `npm run check`     | Checks format, lint rules and types, runs the unit tests and builds |
-| `npm run e2e`       | Tests the production build in the Chromium of Playwright            |
-| `npm run format`    | Formats all files with Oxfmt                                        |
-| `npm run lint`      | Runs Oxlint with the type-aware rules                               |
-| `npm run typecheck` | Runs the TypeScript compiler with the Effect diagnostics            |
+| Command              | Result                                                              |
+| -------------------- | ------------------------------------------------------------------- |
+| `npm run dev`        | Starts a development server                                         |
+| `npm run check`      | Checks format, lint rules and types, runs the unit tests and builds |
+| `npm run e2e`        | Tests the production build in the Chromium of Playwright            |
+| `npm run deck:check` | Checks a deck file                                                  |
+| `npm run format`     | Formats all files with Oxfmt                                        |
+| `npm run lint`       | Runs Oxlint with the type-aware rules                               |
+| `npm run typecheck`  | Runs the TypeScript compiler with the Effect diagnostics            |
 
 Before the first run of `npm run e2e`, run `npx playwright install chromium`. On GitHub, the tests use the installed Google Chrome.
 
@@ -57,6 +58,23 @@ The browser keeps one deck for each mode. Different addresses do not share decks
 **Open deck** replaces the current deck. **Append from file** adds the cards of a file to the end of the current deck. The name and the print settings of the current deck do not change.
 
 Starforged and Sundered Isles use the same card data. To convert a deck from one style to the other, open the mode that you want, then use **Append from file**.
+
+## Check a deck from the command line
+
+The command opens a deck in the production build and reports the cards on which the text does not fit. It also reports the values that the page changes, the unknown keys and the unknown icons. Before the first check, run `npx playwright install chromium`.
+
+```
+npm run -s deck:check -- my-deck.json
+```
+
+| Option                     | Result                                     |
+| -------------------------- | ------------------------------------------ |
+| `--all`                    | Prints a line for each card                |
+| `--json`                   | Prints the full result as JSON             |
+| `--png <file>`             | Writes an image with all the cards         |
+| `--card <number or title>` | Limits the check and the image to one card |
+
+The first card has the number 1, but a path such as `cards[0].title` starts at 0. The exit code is 0 if the deck has no problem, 1 if the deck has a problem, and 2 if the command fails. A smaller text size is not a problem. The last line shows which fonts the page used, because the fit depends on them.
 
 ## Text of Starforged and Sundered Isles cards
 
@@ -99,6 +117,7 @@ The Ironsworn and Delve cards use Minion Pro, Modesto Poster and Modesto Expande
 | `src/app/`      | State of the editor and all operations on it                                  |
 | `src/ui/`       | Views, which draw the state with `lit-html`                                   |
 | `src/data/`     | Text of the official cards                                                    |
+| `scripts/`      | Commands for the command line                                                 |
 | `test/`, `e2e/` | Unit tests and browser tests                                                  |
 
 ## License

@@ -16,7 +16,7 @@ import { type DeckFile, DeckFileError, parseDeckFile } from "../domain/deckFile.
 import { type CardIcon, type IconStyle, type OwnIcon, libraryIcon } from "../domain/Icon.ts"
 import { isStarGame } from "../domain/StarDeck.ts"
 import type { CardOf, ModeId } from "../modes/Mode.ts"
-import { DEFAULT_MODE, MODES, isModeId } from "../modes/registry.ts"
+import { DEFAULT_MODE, MODES, isModeId, modeOfFormat } from "../modes/registry.ts"
 import { Typography } from "../render/Typography.ts"
 import { BrowserStorage } from "../services/BrowserStorage.ts"
 import { Fonts } from "../services/Fonts.ts"
@@ -110,20 +110,7 @@ interface MoveUpdate {
 }
 
 /** The mode of a deck file. A file without a sign of its format belongs to the active mode. */
-const modeOfFile = ({ format }: DeckFile, active: ModeId): ModeId => {
-  switch (format) {
-    case "ironsworn":
-      return "asset"
-    case "delve":
-      return "delve"
-    case "starforged":
-      return "starforged"
-    case "sundered-isles":
-      return "isles"
-    case "unknown":
-      return active
-  }
-}
+const modeOfFile = ({ format }: DeckFile, active: ModeId): ModeId => modeOfFormat(format) ?? active
 
 /** The Starforged modes share the card data, so each can take the cards of the other. */
 const canAppendDirectly = (file: DeckFile, active: ModeId): boolean =>
