@@ -35,6 +35,7 @@ The workflow in `.github/workflows/deploy.yml` checks, builds and publishes the 
 | `npm run check`      | Checks format, lint rules and types, runs the unit tests and builds |
 | `npm run e2e`        | Tests the production build in the Chromium of Playwright            |
 | `npm run deck:check` | Checks a deck file                                                  |
+| `npm run schema`     | Writes the JSON Schema of the deck files                            |
 | `npm run format`     | Formats all files with Oxfmt                                        |
 | `npm run lint`       | Runs Oxlint with the type-aware rules                               |
 | `npm run typecheck`  | Runs the TypeScript compiler with the Effect diagnostics            |
@@ -75,6 +76,8 @@ npm run -s deck:check -- my-deck.json
 | `--card <number or title>` | Limits the check and the image to one card |
 
 The first card has the number 1, but a path such as `cards[0].title` starts at 0. The exit code is 0 if the deck has no problem, 1 if the deck has a problem, and 2 if the command fails. A smaller text size is not a problem. The last line shows which fonts the page used, because the fit depends on them.
+
+The file [`schema/deck.schema.json`](schema/deck.schema.json) is the JSON Schema of the deck files that the page saves. The page also opens files with missing keys. After a change of the deck format, run `npm run schema`.
 
 ## Text of Starforged and Sundered Isles cards
 

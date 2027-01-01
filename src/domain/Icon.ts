@@ -28,12 +28,12 @@ export const IconArt = Schema.Struct({
 export type IconArt = typeof IconArt.Type
 
 /** The icon of a card. An own picture replaces the library reference. */
-const CardIconFields = Schema.Struct({
+export const CardIconFields = Schema.Struct({
   /** "author/name" in the library of game-icons.net, or an empty string */
   ref: Schema.String,
   /** Size in percent of the disc */
   scale: Schema.Finite,
-  /** Position in percent of the disc radius */
+  /** Position in percent of the disc diameter */
   x: Schema.Finite,
   y: Schema.Finite,
   /** Rotation in degrees */
@@ -50,6 +50,10 @@ export const libraryIcon = (
   ref = "",
   placement: Partial<Pick<CardIcon, "scale" | "x" | "y">> = {},
 ): CardIcon => ({ ref, ...DEFAULT_PLACEMENT, ...placement, art: null })
+
+export const ICON_SCALE = { fallback: DEFAULT_PLACEMENT.scale, min: 1, max: 1000 }
+export const ICON_POSITION = { fallback: 0, min: -500, max: 500 }
+export const ICON_ROTATION = { fallback: 0, min: -360, max: 360 }
 
 const isImageData = (value: unknown): value is string =>
   typeof value === "string" && value.startsWith("data:image/")
@@ -79,10 +83,10 @@ export const CardIconFromFile = lenient(
     const icon = toRecord(input)
     return {
       ref: toText(icon["ref"]),
-      scale: toNumber(icon["scale"], { fallback: DEFAULT_PLACEMENT.scale, min: 1, max: 1000 }),
-      x: toNumber(icon["x"], { fallback: 0, min: -500, max: 500 }),
-      y: toNumber(icon["y"], { fallback: 0, min: -500, max: 500 }),
-      rot: toNumber(icon["rot"], { fallback: 0, min: -360, max: 360 }),
+      scale: toNumber(icon["scale"], ICON_SCALE),
+      x: toNumber(icon["x"], ICON_POSITION),
+      y: toNumber(icon["y"], ICON_POSITION),
+      rot: toNumber(icon["rot"], ICON_ROTATION),
       flip: Boolean(icon["flip"]),
       art: toIconArt(icon),
     }

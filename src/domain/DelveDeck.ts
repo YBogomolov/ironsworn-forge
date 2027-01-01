@@ -12,7 +12,7 @@ export const isDelveKind = Schema.is(DelveKind)
 export const TABLES = ["features", "dangers"] as const
 export type TableName = (typeof TABLES)[number]
 
-const Row = Schema.Struct({
+export const Row = Schema.Struct({
   /** Roll range, for example "21-43" */
   r: Schema.String,
   t: Schema.String,
@@ -66,7 +66,7 @@ const toRows = (kind: DelveKind, table: TableName, input: unknown): Rows =>
     return { r: toText(row["r"]), t: toText(row["t"]) }
   })
 
-const DelveCardFields = Schema.Struct({
+export const DelveCardFields = Schema.Struct({
   kind: DelveKind,
   /** Replaces the kind in the header, if it is not empty */
   label: text(),

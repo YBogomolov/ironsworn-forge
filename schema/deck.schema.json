@@ -1,0 +1,694 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ironsworn Forge deck",
+  "description": "A deck file as the Ironsworn Forge saves it. The app also opens files with missing keys.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/IronswornDeck"
+    },
+    {
+      "$ref": "#/$defs/DelveDeck"
+    },
+    {
+      "$ref": "#/$defs/StarforgedDeck"
+    }
+  ],
+  "$defs": {
+    "BackPicture": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "string",
+          "pattern": "^data:image\\/",
+          "description": "The recolored picture, as a data URL"
+        },
+        "fit": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "maxItems": 3,
+              "minItems": 3
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Center x, center y and scale of the light pixels in a box of 512 units"
+        },
+        "src": {
+          "type": "string",
+          "description": "The source of the picture: SVG markup or a data URL"
+        },
+        "style": {
+          "type": "string",
+          "enum": ["two", "full", "tones", "solid", "invert"],
+          "description": "How the app recolors the source"
+        }
+      },
+      "required": ["data", "fit"],
+      "additionalProperties": false
+    },
+    "Ability": {
+      "type": "object",
+      "properties": {
+        "on": {
+          "type": "boolean",
+          "description": "The ability is marked at the start"
+        },
+        "text": {
+          "type": "string",
+          "description": "The text, with the markup of the game"
+        }
+      },
+      "required": ["on", "text"],
+      "additionalProperties": false
+    },
+    "CardIcon": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^([a-z0-9-]+\\/[a-z0-9-]+)?$",
+          "description": "An icon of game-icons.net as \"author/name\", or an empty text for no icon"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Size in percent of the disc"
+        },
+        "x": {
+          "type": "number",
+          "minimum": -500,
+          "maximum": 500,
+          "description": "Move to the right, in percent of the disc diameter"
+        },
+        "y": {
+          "type": "number",
+          "minimum": -500,
+          "maximum": 500,
+          "description": "Move down, in percent of the disc diameter"
+        },
+        "rot": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Rotation in degrees"
+        },
+        "flip": {
+          "type": "boolean",
+          "description": "Mirror the icon"
+        },
+        "data": {
+          "type": "string",
+          "pattern": "^data:image\\/",
+          "description": "The recolored picture, as a data URL"
+        },
+        "fit": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "maxItems": 3,
+              "minItems": 3
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Center x, center y and scale of the light pixels in a box of 512 units"
+        },
+        "src": {
+          "type": "string",
+          "description": "The source of the picture: SVG markup or a data URL"
+        },
+        "style": {
+          "type": "string",
+          "enum": ["two", "full", "tones", "solid", "invert"],
+          "description": "How the app recolors the source"
+        }
+      },
+      "required": ["ref", "scale", "x", "y", "rot", "flip"],
+      "additionalProperties": false,
+      "description": "The icon of a card. An own picture in \"data\" replaces \"ref\"."
+    },
+    "AssetNumberTrack": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["numbers"],
+          "description": "A row of numbers from 0"
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "The highest value. The boxes above it get a slash."
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 9,
+          "description": "The number of boxes. The usual number is \"max\" + 1."
+        }
+      },
+      "required": ["kind", "max", "cells"],
+      "additionalProperties": false
+    },
+    "OptionTrack": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["options"],
+          "description": "A row of words"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "description": "The words, from left to right"
+        }
+      },
+      "required": ["kind", "options"],
+      "additionalProperties": false
+    },
+    "IronswornCard": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the asset, for example Combat Talent, Companion, Path or Ritual"
+        },
+        "title": {
+          "type": "string",
+          "description": "The name of the asset"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "description": "Labels of the write-in lines below the title"
+        },
+        "preamble": {
+          "type": "string",
+          "description": "The text above the abilities"
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ability"
+          },
+          "description": "The abilities. The official cards have three."
+        },
+        "icon": {
+          "$ref": "#/$defs/CardIcon"
+        },
+        "copies": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99,
+          "description": "The number of copies to print"
+        },
+        "official": {
+          "type": "boolean",
+          "description": "The card started as a copy of an official card"
+        },
+        "track": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssetNumberTrack"
+            },
+            {
+              "$ref": "#/$defs/OptionTrack"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The track at the bottom of the card, or null"
+        }
+      },
+      "required": ["type", "title", "fields", "preamble", "abilities", "icon", "copies", "official", "track"],
+      "additionalProperties": false
+    },
+    "IronswornDeck": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the deck"
+        },
+        "backWord": {
+          "type": "string",
+          "description": "The word on the back of each card"
+        },
+        "backIcon": {
+          "type": "string",
+          "pattern": "^([a-z0-9-]+\\/[a-z0-9-]+)?$",
+          "description": "The icon on the back of each card, as \"author/name\""
+        },
+        "backOwn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackPicture"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "An own picture, which replaces \"backIcon\""
+        },
+        "paper": {
+          "type": "string",
+          "enum": ["A4", "Letter"],
+          "description": "The paper size"
+        },
+        "backs": {
+          "type": "boolean",
+          "description": "Print the backs of the cards"
+        },
+        "backBorder": {
+          "type": "boolean",
+          "description": "Print borders and cut marks on the backs"
+        },
+        "credits": {
+          "type": "boolean",
+          "description": "Print the credits on each sheet"
+        },
+        "autoMoves": {
+          "type": "boolean",
+          "description": "Highlight the names of the official moves"
+        },
+        "moves": {
+          "type": "string",
+          "description": "More move names to highlight, separated by commas or new lines"
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IronswornCard"
+          },
+          "description": "The cards, in the order of the deck"
+        }
+      },
+      "required": [
+        "name",
+        "backWord",
+        "backIcon",
+        "backOwn",
+        "paper",
+        "backs",
+        "backBorder",
+        "credits",
+        "autoMoves",
+        "moves",
+        "cards"
+      ],
+      "additionalProperties": false,
+      "description": "Ironsworn assets"
+    },
+    "DelveRow": {
+      "type": "object",
+      "properties": {
+        "r": {
+          "type": "string",
+          "description": "The roll range, for example \"21-43\""
+        },
+        "t": {
+          "type": "string",
+          "description": "The text of the row"
+        }
+      },
+      "required": ["r", "t"],
+      "additionalProperties": false
+    },
+    "DelveCard": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["Theme", "Domain"],
+          "description": "A Delve site joins one theme and one domain"
+        },
+        "label": {
+          "type": "string",
+          "description": "Replaces \"kind\" in the header, if it is not empty"
+        },
+        "title": {
+          "type": "string",
+          "description": "The name of the theme or domain"
+        },
+        "tagline": {
+          "type": "string",
+          "description": "The description below the title"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DelveRow"
+          },
+          "description": "The rows of the Features table"
+        },
+        "dangers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DelveRow"
+          },
+          "description": "The rows of the Dangers table"
+        },
+        "own": {
+          "type": "boolean",
+          "description": "The card has its own roll ranges or its own number of rows"
+        },
+        "icon": {
+          "$ref": "#/$defs/CardIcon"
+        },
+        "copies": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99,
+          "description": "The number of copies to print"
+        },
+        "official": {
+          "type": "boolean",
+          "description": "The card started as a copy of an official card"
+        }
+      },
+      "required": [
+        "kind",
+        "label",
+        "title",
+        "tagline",
+        "features",
+        "dangers",
+        "own",
+        "icon",
+        "copies",
+        "official"
+      ],
+      "additionalProperties": false
+    },
+    "DelveDeck": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the deck"
+        },
+        "backWord": {
+          "type": "string",
+          "description": "The word on the back of each card"
+        },
+        "backIcon": {
+          "type": "string",
+          "pattern": "^([a-z0-9-]+\\/[a-z0-9-]+)?$",
+          "description": "The icon on the back of each card, as \"author/name\""
+        },
+        "backOwn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackPicture"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "An own picture, which replaces \"backIcon\""
+        },
+        "paper": {
+          "type": "string",
+          "enum": ["A4", "Letter"],
+          "description": "The paper size"
+        },
+        "backs": {
+          "type": "boolean",
+          "description": "Print the backs of the cards"
+        },
+        "backBorder": {
+          "type": "boolean",
+          "description": "Print borders and cut marks on the backs"
+        },
+        "credits": {
+          "type": "boolean",
+          "description": "Print the credits on each sheet"
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DelveCard"
+          },
+          "description": "The cards, in the order of the deck"
+        }
+      },
+      "required": [
+        "name",
+        "backWord",
+        "backIcon",
+        "backOwn",
+        "paper",
+        "backs",
+        "backBorder",
+        "credits",
+        "cards"
+      ],
+      "additionalProperties": false,
+      "description": "Delve themes and domains"
+    },
+    "StarNumberTrack": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["numbers"],
+          "description": "A row of numbers from 0"
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "The highest value"
+        },
+        "spare": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "The number of gray boxes, for the highest values. A later ability unlocks them. It is not more than \"max\"."
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "description": "Labels of the check boxes, for example Battered"
+        }
+      },
+      "required": ["kind", "max", "spare", "conditions"],
+      "additionalProperties": false
+    },
+    "StarforgedCard": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the asset, for example Module, Path, Companion or Deed. It selects the color."
+        },
+        "title": {
+          "type": "string",
+          "description": "The name of the asset"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "description": "Labels of the write-in lines below the title"
+        },
+        "preamble": {
+          "type": "string",
+          "description": "The text above the abilities"
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ability"
+          },
+          "description": "The abilities. The official cards have three."
+        },
+        "icon": {
+          "$ref": "#/$defs/CardIcon"
+        },
+        "copies": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99,
+          "description": "The number of copies to print"
+        },
+        "official": {
+          "type": "boolean",
+          "description": "The card started as a copy of an official card"
+        },
+        "track": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StarNumberTrack"
+            },
+            {
+              "$ref": "#/$defs/OptionTrack"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The track at the bottom of the card, or null"
+        },
+        "colour": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [""]
+            },
+            {
+              "type": "string",
+              "enum": ["command", "module", "support", "path", "companion", "deed"]
+            },
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          ],
+          "description": "A color set, an own color as \"#rrggbb\", or an empty text for the color of the type"
+        },
+        "ink": {
+          "type": "string",
+          "enum": ["outline", "dark", "white"],
+          "description": "How the icon is drawn: white with an outline, dark, or white"
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "fields",
+        "preamble",
+        "abilities",
+        "icon",
+        "copies",
+        "official",
+        "track",
+        "colour",
+        "ink"
+      ],
+      "additionalProperties": false
+    },
+    "StarforgedDeck": {
+      "type": "object",
+      "properties": {
+        "game": {
+          "type": "string",
+          "enum": ["starforged", "sundered-isles"],
+          "description": "The game, which selects the style of the cards"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the deck"
+        },
+        "backWord": {
+          "type": "string",
+          "description": "The word on the back of each card"
+        },
+        "backIcon": {
+          "type": "string",
+          "pattern": "^([a-z0-9-]+\\/[a-z0-9-]+)?$",
+          "description": "The icon on the back of each card, as \"author/name\""
+        },
+        "backOwn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackPicture"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "An own picture, which replaces \"backIcon\""
+        },
+        "paper": {
+          "type": "string",
+          "enum": ["A4", "Letter"],
+          "description": "The paper size"
+        },
+        "backs": {
+          "type": "boolean",
+          "description": "Print the backs of the cards"
+        },
+        "backBorder": {
+          "type": "boolean",
+          "description": "Print borders and cut marks on the backs"
+        },
+        "credits": {
+          "type": "boolean",
+          "description": "Print the credits on each sheet"
+        },
+        "autoMoves": {
+          "type": "boolean",
+          "description": "Highlight the names of the official moves"
+        },
+        "moves": {
+          "type": "string",
+          "description": "More move names to highlight, separated by commas or new lines"
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StarforgedCard"
+          },
+          "description": "The cards, in the order of the deck"
+        }
+      },
+      "required": [
+        "game",
+        "name",
+        "backWord",
+        "backIcon",
+        "backOwn",
+        "paper",
+        "backs",
+        "backBorder",
+        "credits",
+        "autoMoves",
+        "moves",
+        "cards"
+      ],
+      "additionalProperties": false,
+      "description": "Starforged or Sundered Isles assets"
+    }
+  }
+}

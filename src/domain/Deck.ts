@@ -5,6 +5,11 @@ import { flag, integer, lenient, records, text } from "./lenient.ts"
 export const Paper = Schema.Literals(["A4", "Letter"])
 export type Paper = typeof Paper.Type
 
+/** The limits that the assets of all games share */
+export const MAX_WRITE_IN_FIELDS = 3
+export const MAX_TRACK_OPTIONS = 4
+export const TRACK_MAX = { fallback: 5, min: 1, max: 8 }
+
 /** What a new or old deck file gets if a setting is missing. */
 export interface DeckDefaults {
   readonly name: string
@@ -34,10 +39,12 @@ export const moveFields = {
   moves: text(),
 }
 
+export const COPIES = { fallback: 1, min: 0, max: 99 }
+
 /** The fields that all cards have. */
 export const cardFields = {
   icon: CardIconFromFile,
-  copies: integer({ fallback: 1, min: 0, max: 99 }),
+  copies: integer(COPIES),
   /** The card started as a copy of an official card */
   official: flag(false),
 }

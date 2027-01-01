@@ -1,6 +1,9 @@
 import { Schema } from "effect"
 import {
   type DeckDefaults,
+  MAX_TRACK_OPTIONS,
+  MAX_WRITE_IN_FIELDS,
+  TRACK_MAX,
   abilities,
   cardFields,
   emptyAbilities,
@@ -15,32 +18,37 @@ export const StarGame = Schema.Literals(["starforged", "sundered-isles"])
 export type StarGame = typeof StarGame.Type
 export const isStarGame = Schema.is(StarGame)
 
-const NumberTrack = Schema.Struct({
+export const NumberTrack = Schema.Struct({
   kind: Schema.Literal("numbers"),
   max: Schema.Int,
   /** The number of grey boxes, for values that a later ability unlocks */
   spare: Schema.Int,
   conditions: Schema.Array(Schema.String),
 })
-const OptionTrack = Schema.Struct({
+export const OptionTrack = Schema.Struct({
   kind: Schema.Literal("options"),
   options: Schema.Array(Schema.String),
 })
 export const StarTrack = Schema.NullOr(Schema.Union([NumberTrack, OptionTrack]))
 export type StarTrack = typeof StarTrack.Type
 
+export const MAX_CONDITIONS = 2
+
 const toTrack = (input: unknown): StarTrack => {
   const track = toRecord(input)
   if (track["kind"] === "options") {
-    return { kind: "options", options: toList(track["options"], (option) => toText(option), 4) }
+    return {
+      kind: "options",
+      options: toList(track["options"], (option) => toText(option), MAX_TRACK_OPTIONS),
+    }
   }
   if (track["kind"] !== "numbers") return null
-  const max = toInteger(track["max"], { fallback: 5, min: 1, max: 8 })
+  const max = toInteger(track["max"], TRACK_MAX)
   return {
     kind: "numbers",
     max,
     spare: toInteger(track["spare"], { fallback: 0, min: 0, max }),
-    conditions: toList(track["conditions"], (condition) => toText(condition), 2),
+    conditions: toList(track["conditions"], (condition) => toText(condition), MAX_CONDITIONS),
   }
 }
 
@@ -59,7 +67,7 @@ export const isInk = Schema.is(Ink)
 export const StarCard = Schema.Struct({
   type: text("Path"),
   title: text("New asset"),
-  fields: texts(3),
+  fields: texts(MAX_WRITE_IN_FIELDS),
   preamble: text(),
   abilities,
   track: lenient(StarTrack, toTrack),
