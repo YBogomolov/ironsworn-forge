@@ -101,7 +101,6 @@ export const blankDelve = (kind: DelveKind): DelveCard => ({
   dangers: standardRows(kind, "dangers"),
   own: false,
   icon: libraryIcon(),
-  copies: 1,
   official: false,
 })
 

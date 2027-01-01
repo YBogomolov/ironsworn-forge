@@ -22,7 +22,6 @@ const hostileFiles: ReadonlyArray<readonly [string, unknown]> = [
           fields: [HOSTILE],
           colour: HOSTILE,
           ink: HOSTILE,
-          copies: HOSTILE,
           abilities: [{ text: HOSTILE }, null],
           features: [{ r: HOSTILE, t: HOSTILE }, null],
           track: { kind: "numbers", max: HOSTILE, cells: 1e9, spare: -4 },
@@ -56,8 +55,6 @@ describe.each(MODE_IDS)("the %s deck", (id: ModeId) => {
   it.each(hostileFiles)("opens a file with %s", (_, content) => {
     const { deck, again } = reopen(id, content)
     for (const card of deck.cards) {
-      expect(card.copies).toBeGreaterThanOrEqual(0)
-      expect(card.copies).toBeLessThanOrEqual(99)
       expect(Number.isFinite(card.icon.scale)).toBe(true)
     }
     expect(again).toEqual(deck)

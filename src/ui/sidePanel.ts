@@ -54,7 +54,7 @@ const millimetres = (points: number): number => Math.round((points / 72) * 25.4)
 
 const paperCount = (state: AppState): string =>
   readActive(state, ({ deck }, { size, sheet }) => {
-    const cards = deck.cards.reduce((count, card) => count + card.copies, 0)
+    const cards = deck.cards.length
     const sheets = Math.ceil(cards / (sheet.columns * sheet.rows))
     return `${cards} ${cards === 1 ? "card" : "cards"}, ${sheets} ${sheets === 1 ? "sheet" : "sheets"} of paper. Each card is ${millimetres(size.width)} × ${millimetres(size.height)} mm.`
   })

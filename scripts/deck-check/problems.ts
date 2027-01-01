@@ -13,8 +13,8 @@ const MAX_VALUE_LENGTH = 40
 /** The app leaves out these keys of an icon if the picture is not valid. */
 const PICTURE_KEYS = new Set(["data", "fit", "src", "style"])
 
-/** The first versions of the app saved a random "id" in each card. It has no effect. */
-const OLD_KEY = /^cards\[\d+\]\.id$/
+/** Older versions of the app saved a random "id" and the number of "copies" in each card. They have no effect. */
+const OLD_KEY = /^cards\[\d+\]\.(?:id|copies)$/
 
 const show = (value: unknown): string => {
   const json = JSON.stringify(value)

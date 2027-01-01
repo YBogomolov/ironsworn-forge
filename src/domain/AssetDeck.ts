@@ -61,7 +61,6 @@ export const blankAsset = (): AssetCard => ({
   abilities: emptyAbilities,
   track: null,
   icon: libraryIcon(),
-  copies: 1,
   official: false,
 })
 

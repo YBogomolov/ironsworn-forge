@@ -1,14 +1,10 @@
 import { type TemplateResult, html, nothing } from "lit-html"
 import { live } from "lit-html/directives/live.js"
 import { readActive } from "../app/State.ts"
-import { syncValue } from "./directives.ts"
-import { isChecked, textOf } from "./dom.ts"
-import { parseWhole } from "./fields.ts"
+import { isChecked } from "./dom.ts"
 import type { Preview } from "./preview.ts"
 import type { ModeId } from "../modes/Mode.ts"
 import type { View } from "./View.ts"
-
-const parseCopies = (text: string): number => parseWhole(text, 0, 99)
 
 interface ChosenActions {
   readonly save: () => void
@@ -39,7 +35,6 @@ export const deckPanel = (view: View, preview: Preview<ModeId>, actions: ChosenA
       return html`<div class="row ${isSelected ? "on" : ""}">
         <label title="Choose this card to print or save only some cards"><input type="checkbox" aria-label="Choose ${card.title || "Untitled"}" .checked=${live(chosen.has(i))} @change=${(event: Event) => run(editor.chooseCard(i, isChecked(event)))}></label>
         <button type="button" aria-current=${isSelected ? "true" : nothing} @click=${() => run(editor.selectCard(i))}><b>${card.title || "Untitled"}</b><span class=${isTooLong ? "bad" : nothing}>${isTooLong ? "Text too long" : mode.subtitle(card)}</span></button>
-        <input type="number" min="0" max="99" title="Copies to print" aria-label="Copies of ${card.title || "Untitled"}" .value=${syncValue(String(card.copies), (text) => String(parseCopies(text)))} @input=${(event: Event) => run(editor.setCopies(i, parseCopies(textOf(event))))}>
       </div>`
     }),
   )

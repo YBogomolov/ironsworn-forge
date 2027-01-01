@@ -60,7 +60,13 @@ export const addOfficialCards = async (page: Page, game: OfficialGame): Promise<
       await nextFrame() // the "close" event of the dialog
     }
   }, game.cardCount)
-  await expect(page.locator("#deck .row")).toHaveCount(game.cardCount + 1)
+  const rows = page.locator("#deck .row")
+  await expect(rows).toHaveCount(game.cardCount + 1)
+
+  // The first card is not an official card.
+  await rows.first().locator("button").click()
+  await page.locator("#deck").getByRole("button", { name: "Delete", exact: true }).click()
+  await expect(rows).toHaveCount(game.cardCount)
 }
 
 /** Prints the deck to a PDF file, and reads the file. */

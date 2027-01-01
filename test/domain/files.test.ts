@@ -44,8 +44,6 @@ describe("creditsOf", () => {
     expect(creditsOf({ ...startDeck, backs: true }, credits)).toBe(
       creditsOf({ ...startDeck, backs: false }, credits),
     ))
-  it("does not name the authors of cards without copies", () => {
-    const cards = startDeck.cards.map((card) => ({ ...card, copies: 0 }))
-    expect(creditsOf({ ...startDeck, cards, backs: false }, credits)).toBe(credits.layout)
-  })
+  it("does not name an author if the deck has no cards", () =>
+    expect(creditsOf({ ...startDeck, cards: [], backs: false }, credits)).toBe(credits.layout))
 })

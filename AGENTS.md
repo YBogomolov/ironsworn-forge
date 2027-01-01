@@ -38,7 +38,7 @@ For the options of `deck:check`, read [Check a deck](README.md#check-a-deck-from
 
 ## Deck format
 
-A deck is a JSON object with a list `cards`. If a key is missing, the app uses its default value. An unknown key is a problem, except the `id` of a card in older files. `schema/deck.schema.json` describes the complete file that the app saves, so a deck with missing keys does not agree with it.
+A deck is a JSON object with a list `cards`. If a key is missing, the app uses its default value. An unknown key is a problem, except the `id` and the `copies` of a card in older files. `schema/deck.schema.json` describes the complete file that the app saves, so a deck with missing keys does not agree with it.
 
 The app finds the game from the content:
 
@@ -48,7 +48,7 @@ The app finds the game from the content:
 
 Fields of all decks: `name`, `backWord`, `backIcon`, `paper` (`A4` or `Letter`), `backs`, `backBorder`, `credits`. All decks except Delve also have `autoMoves` and `moves`, which highlight the move names.
 
-Fields of all cards: `title`, `icon`, `copies` (0 to 99), `official` (only for copies of official cards).
+Fields of all cards: `title`, `icon`, `official` (only for copies of official cards).
 
 | Cards                      | More fields                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------ |

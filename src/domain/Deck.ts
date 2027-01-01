@@ -1,6 +1,6 @@
 import { Schema } from "effect"
 import { CardIconFromFile, IconArtFromFile } from "./Icon.ts"
-import { flag, integer, lenient, records, text } from "./lenient.ts"
+import { flag, lenient, records, text } from "./lenient.ts"
 
 export const Paper = Schema.Literals(["A4", "Letter"])
 export type Paper = typeof Paper.Type
@@ -39,12 +39,9 @@ export const moveFields = {
   moves: text(),
 }
 
-export const COPIES = { fallback: 1, min: 0, max: 99 }
-
 /** The fields that all cards have. */
 export const cardFields = {
   icon: CardIconFromFile,
-  copies: integer(COPIES),
   /** The card started as a copy of an official card */
   official: flag(false),
 }
@@ -52,7 +49,6 @@ export const cardFields = {
 export interface CardBase {
   readonly title: string
   readonly icon: Schema.Struct.Type<typeof cardFields>["icon"]
-  readonly copies: number
   readonly official: boolean
 }
 

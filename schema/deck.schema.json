@@ -230,12 +230,6 @@
         "icon": {
           "$ref": "#/$defs/CardIcon"
         },
-        "copies": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 99,
-          "description": "The number of copies to print"
-        },
         "official": {
           "type": "boolean",
           "description": "The card started as a copy of an official card"
@@ -255,7 +249,7 @@
           "description": "The track at the bottom of the card, or null"
         }
       },
-      "required": ["type", "title", "fields", "preamble", "abilities", "icon", "copies", "official", "track"],
+      "required": ["type", "title", "fields", "preamble", "abilities", "icon", "official", "track"],
       "additionalProperties": false
     },
     "IronswornDeck": {
@@ -390,29 +384,12 @@
         "icon": {
           "$ref": "#/$defs/CardIcon"
         },
-        "copies": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 99,
-          "description": "The number of copies to print"
-        },
         "official": {
           "type": "boolean",
           "description": "The card started as a copy of an official card"
         }
       },
-      "required": [
-        "kind",
-        "label",
-        "title",
-        "tagline",
-        "features",
-        "dangers",
-        "own",
-        "icon",
-        "copies",
-        "official"
-      ],
+      "required": ["kind", "label", "title", "tagline", "features", "dangers", "own", "icon", "official"],
       "additionalProperties": false
     },
     "DelveDeck": {
@@ -546,12 +523,6 @@
         "icon": {
           "$ref": "#/$defs/CardIcon"
         },
-        "copies": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 99,
-          "description": "The number of copies to print"
-        },
         "official": {
           "type": "boolean",
           "description": "The card started as a copy of an official card"
@@ -600,7 +571,6 @@
         "preamble",
         "abilities",
         "icon",
-        "copies",
         "official",
         "track",
         "colour",

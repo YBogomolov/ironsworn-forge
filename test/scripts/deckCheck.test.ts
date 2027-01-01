@@ -35,8 +35,8 @@ describe("the problems of a deck file", () => {
     ])
   })
 
-  it("accepts the card ids of older versions, but no other id", () => {
-    const old = { title: "Old", id: "wcu4n249" }
+  it("accepts the card ids and copies of older versions, but no other id", () => {
+    const old = { title: "Old", id: "wcu4n249", copies: 2 }
     expect(problemsOf("asset", { cards: [old, old] })).toEqual([])
     expect(problemsOf("delve", { cards: [{ ...old, kind: "Theme" }] })).toEqual([])
     expect(problemsOf("starforged", { id: "a", cards: [{ ...old, icon: { id: "b" } }] })).toEqual([

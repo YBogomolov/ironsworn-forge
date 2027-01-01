@@ -33,7 +33,7 @@ export const listField = (
 }
 
 /** Reads a whole number from a field. A text that is not a number gives the minimum. */
-export const parseWhole = (text: string, min: number, max: number): number => {
+const parseWhole = (text: string, min: number, max: number): number => {
   const value = Math.round(Number(text))
   return clamp(Number.isFinite(value) ? value : min, min, max)
 }

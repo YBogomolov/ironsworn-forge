@@ -10,13 +10,13 @@ export interface OfficialGame {
   readonly cardCount: number
   /** The styles that mark words on these cards */
   readonly emphasis: ReadonlyArray<Emphasis>
-  /** A deck file with one card that does not print, because a deck always has a card */
+  /** A deck file with one card without text, because a deck always has a card */
   readonly emptyDeck: Readonly<Record<string, unknown>>
 }
 
 const ASSET_GRID: Grid = { width: 180, height: 252, columns: 3, rows: 3, gap: 0 }
 
-const NO_ASSET = [{ abilities: [], copies: 0 }]
+const NO_ASSET = [{ abilities: [] }]
 
 export const GAMES: ReadonlyArray<OfficialGame> = [
   {
@@ -33,7 +33,7 @@ export const GAMES: ReadonlyArray<OfficialGame> = [
     grid: { width: 198, height: 342, columns: 2, rows: 2, gap: 10 },
     cardCount: 20,
     emphasis: [],
-    emptyDeck: { cards: [{ features: [], copies: 0 }] },
+    emptyDeck: { cards: [{ features: [] }] },
   },
   {
     hash: "starforged",

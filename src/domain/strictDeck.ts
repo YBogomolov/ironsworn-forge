@@ -7,7 +7,6 @@ import { Schema } from "effect"
 import * as Asset from "./AssetDeck.ts"
 import {
   Ability,
-  COPIES,
   MAX_TRACK_OPTIONS,
   MAX_WRITE_IN_FIELDS,
   TRACK_MAX,
@@ -98,9 +97,6 @@ const strictMoves = {
 
 const strictCard = {
   icon: CardIcon,
-  copies: cardFields.copies.to
-    .check(between(COPIES))
-    .annotate({ description: "The number of copies to print" }),
   official: cardFields.official.to.annotate({
     description: "The card started as a copy of an official card",
   }),

@@ -65,7 +65,6 @@ export interface EditorShape {
   readonly duplicateCard: Effect.Effect<void>
   readonly moveCard: (steps: -1 | 1) => Effect.Effect<void>
   readonly removeCard: Effect.Effect<void>
-  readonly setCopies: (index: number, copies: number) => Effect.Effect<void>
   /** Changes the selected card while the user types. The commit follows after a short pause. */
   readonly editCard: <K extends ModeId>(id: K, update: (card: CardOf<K>) => CardOf<K>) => Effect.Effect<void>
   /** Changes the selected card in one step of the undo history. */
@@ -402,12 +401,6 @@ const make = Effect.gen(function* () {
     removeCard: step((before) =>
       updateActive(before, (session, mode) => Session.removeSelected(mode, session)),
     ).pipe(Effect.andThen(notify(info("Card deleted. Use Undo to get it back.")))),
-    setCopies: (index, copies) =>
-      edit((before) =>
-        updateActive(before, (session) =>
-          Session.updateCardAt(session, index, (card) => ({ ...card, copies })),
-        ),
-      ),
     editCard,
     changeCard,
     editIcon: (icon) => edit(withIcon(icon)),

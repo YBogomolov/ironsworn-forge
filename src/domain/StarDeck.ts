@@ -90,7 +90,6 @@ export const blankStarCard = (): StarCard => ({
   colour: "",
   ink: "outline",
   icon: libraryIcon(),
-  copies: 1,
   official: false,
 })
 

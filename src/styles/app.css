@@ -186,7 +186,7 @@ main {
 }
 .row {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 48px;
+  grid-template-columns: 30px minmax(0, 1fr);
   gap: 6px;
   align-items: center;
   border-radius: 5px;
@@ -219,10 +219,6 @@ main {
 .row .bad {
   color: var(--hot);
   font-weight: 600;
-}
-.row input {
-  padding: 4px;
-  text-align: center;
 }
 .btns {
   display: flex;

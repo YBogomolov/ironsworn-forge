@@ -5,7 +5,7 @@ import { creditsOf } from "../domain/credits.ts"
 import { Typography } from "../render/Typography.ts"
 import { type PrintedCard, drawSheets, pageRule } from "../render/sheets.ts"
 import { Editor } from "./Editor.ts"
-import { type CardRange, info, readRange } from "./State.ts"
+import { type CardRange, readRange } from "./State.ts"
 
 const container = (): HTMLElement => {
   const element = document.querySelector<HTMLElement>("#sheets")
@@ -13,20 +13,17 @@ const container = (): HTMLElement => {
   return element
 }
 
-/** Draws the sheets of the active deck into the print container. Gives the number of cards. */
+/** Draws the sheets of the active deck into the print container. */
 const fillSheets = Effect.fnUntraced(function* (range: CardRange) {
   const editor = yield* Editor
   const typography = yield* Typography
   const state = yield* editor.state
   return readRange(state, range, (deck, mode) => {
     const context = { typography, shapes: state.shapes }
-    const cards = deck.cards.flatMap((card): ReadonlyArray<PrintedCard> => {
-      const printed = {
-        front: () => mode.render(card, deck, context).element,
-        back: () => mode.renderBack(card, deck, context),
-      }
-      return Array.from({ length: card.copies }, () => printed)
-    })
+    const cards = deck.cards.map((card): PrintedCard => ({
+      front: () => mode.render(card, deck, context).element,
+      back: () => mode.renderBack(card, deck, context),
+    }))
     const pages = drawSheets(cards, {
       id: mode.id,
       paper: deck.paper,
@@ -37,7 +34,6 @@ const fillSheets = Effect.fnUntraced(function* (range: CardRange) {
       credits: deck.credits ? creditsOf(deck, mode.credits) : "",
     })
     render(html`<style>${pageRule(deck.paper)}</style>${pages}`, container())
-    return cards.length
   })
 })
 
@@ -45,7 +41,7 @@ export const clearSheets = Effect.sync(() => render(html``, container()))
 
 /** Fills the sheets also if the user prints from the menu of the browser. */
 export const prepareSheets = Effect.suspend(() =>
-  container().querySelector(".sheet") ? Effect.void : Effect.asVoid(fillSheets("all")),
+  container().querySelector(".sheet") ? Effect.void : fillSheets("all"),
 )
 
 export const printDeck = Effect.fn("printDeck")(function* (range: CardRange) {
@@ -60,10 +56,7 @@ export const printDeck = Effect.fn("printDeck")(function* (range: CardRange) {
   ) {
     return
   }
-  if ((yield* fillSheets(range)) === 0) {
-    yield* editor.notify(info("No cards to print. Set the number of copies."))
-    return
-  }
+  yield* fillSheets(range)
   const name = readRange(yield* editor.state, range, (_deck, _mode, rangeName) => rangeName)
   // The browser suggests the title of the page as the name of the PDF file.
   yield* Effect.acquireUseRelease(
