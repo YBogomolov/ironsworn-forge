@@ -60,13 +60,23 @@ const tagFilter = (
   </div>`
 }
 
+/** The button that changes between the icons and the tags on a small screen */
+const toggleText = ({ showsTags, tags }: IconDialog, count: number): string => {
+  if (showsTags) return `Show ${plural(count)}`
+  return tags.length > 0 ? `Tags: ${tags.join(" + ")}` : "Tags"
+}
+
 const iconBrowser = (view: View, dialog: IconDialog): TemplateResult => {
-  const { applied, tags } = dialog
+  const { editor, run } = view
+  const { applied, tags, showsTags } = dialog
   const { named, related } = searchIcons(view.state.iconIndex, { query: applied, tags })
   const icons = [...named, ...related]
   // Another result starts at the top, so it gets a new list.
-  return html`<p class="hint" role="status">${statusText(dialog, icons.length)}</p>
-    <div class="browser">
+  return html`<div class="bar">
+      <button type="button" class="toggle" aria-expanded=${showsTags ? "true" : "false"} @click=${() => run(editor.toggleTagList)}>${toggleText(dialog, icons.length)}</button>
+      <p class="hint" role="status">${statusText(dialog, icons.length)}</p>
+    </div>
+    <div class="browser ${showsTags ? "shows-tags" : ""}">
       ${tagFilter(view, tags, icons)}
       ${keyed(
         [applied, ...tags].join("\n"),
@@ -88,15 +98,15 @@ export const iconDialog = (view: View): TemplateResult => {
     const files = [...(event.dataTransfer?.files ?? [])]
     if (files.length > 0) run(editor.addOwnIcons(files))
   }
-  return html`<dialog id="dlgI" aria-label="Icon library" ?data-open=${dialog !== null} @close=${() => run(editor.closeDialog)} @dragover=${(event: Event) => event.preventDefault()} @drop=${dropFiles}>${
+  return html`<dialog id="dlgI" aria-label="Icon library" tabindex="-1" ?data-open=${dialog !== null} @close=${() => run(editor.closeDialog)} @dragover=${(event: Event) => event.preventDefault()} @drop=${dropFiles}>${
     dialog
       ? html`<div class="top">
             <input type="search" autofocus aria-label="Search icons" placeholder="Search game-icons.net, for example: ${mode.iconHint}" .value=${syncValue(dialog.query)} @input=${(event: Event) => run(editor.typeIconQuery(textOf(event)))}>
-            <button type="button" @click=${clickOn("#icon-files")}>Add my icons</button>
-            <button type="button" @click=${() => run(editor.closeDialog)}>Close</button>
+            <button type="button" aria-label="Add my icons" @click=${clickOn("#icon-files")}><span class="wide">Add my icons</span><span class="narrow">+</span></button>
+            <button type="button" aria-label="Close" @click=${() => run(editor.closeDialog)}><span class="wide">Close</span><span class="narrow">×</span></button>
           </div>
           <div class="chips btns">${mode.iconSubjects.map((subject) => html`<button type="button" @click=${() => run(editor.searchIcons(subject))}>${subject}</button>`)}</div>
-          ${guard([state.iconIndex, state.ownIcons, dialog.applied, dialog.tags, dialog.status, dialog.message], () => iconBrowser(view, dialog))}`
+          ${guard([state.iconIndex, state.ownIcons, dialog.applied, dialog.tags, dialog.showsTags, dialog.status, dialog.message], () => iconBrowser(view, dialog))}`
       : nothing
   }</dialog>`
 }
@@ -117,11 +127,11 @@ export const templateDialog = ({ state, editor, run }: View): TemplateResult => 
     const matches = results(query)
     return matches.length > 0 ? matches : html`<p>No card matches.</p>`
   }
-  return html`<dialog id="dlgT" aria-label="Official cards" ?data-open=${dialog !== null} @close=${() => run(editor.closeDialog)}>${
+  return html`<dialog id="dlgT" aria-label="Official cards" tabindex="-1" ?data-open=${dialog !== null} @close=${() => run(editor.closeDialog)}>${
     dialog
       ? html`<div class="top">
             <input type="search" autofocus aria-label="Search official cards" placeholder=${MODES[state.mode].templateHint} .value=${syncValue(dialog.query)} @input=${(event: Event) => run(editor.searchTemplates(textOf(event)))}>
-            <button type="button" @click=${() => run(editor.closeDialog)}>Close</button>
+            <button type="button" aria-label="Close" @click=${() => run(editor.closeDialog)}><span class="wide">Close</span><span class="narrow">×</span></button>
           </div>
           <div class="list">${listView(dialog.query)}</div>`
       : nothing

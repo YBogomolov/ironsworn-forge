@@ -59,3 +59,42 @@ for (const font of ["the usual font", "a wide font"]) {
     }
   })
 }
+
+for (const [name, width, height] of [
+  ["a phone", 375, 667],
+  ["a phone on its side", 667, 375],
+  ["a long phone on its side", 850, 390],
+] as const) {
+  test(`the icon dialog uses the full screen of ${name}`, async ({ page, isMobile }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto("/#starforged")
+    await page.getByRole("button", { name: "Choose icon" }).click()
+    const dialog = page.getByRole("dialog", { name: "Icon library" })
+    const icons = dialog.locator(".list .ic")
+    await expect(icons).toHaveCount(6)
+    expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width, height })
+    // The keyboard of a touch screen must not open before the user wants to type.
+    if (isMobile) await expect(dialog.getByRole("searchbox")).not.toBeFocused()
+
+    const list = await dialog.locator(".list").boundingBox()
+    expect(list?.height).toBeGreaterThan(height / 2)
+    const small = await dialog
+      .locator("button:visible:not(.ic)")
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((button) => button.getBoundingClientRect().height < 40)
+          .map((button) => button.textContent),
+      )
+    expect(small).toEqual([])
+
+    await dialog.getByRole("button", { name: "Tags", exact: true }).click()
+    await expect(icons.first()).toBeHidden()
+    await dialog.getByRole("button", { name: "Vehicle" }).click()
+    await dialog.getByRole("button", { name: "Space 2" }).click()
+    await dialog.getByRole("button", { name: "Show 2 icons" }).click()
+    await expect(icons).toHaveText(["spaceship", "starfighter"])
+    await expect(dialog.getByRole("button", { name: "Tags: Vehicle + Space" })).toBeVisible()
+    await icons.last().click()
+    await expect(dialog).toBeHidden()
+  })
+}

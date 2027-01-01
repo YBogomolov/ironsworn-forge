@@ -96,6 +96,7 @@ export interface EditorShape {
   /** Starts a new search immediately, without selected tags. */
   readonly searchIcons: (query: string) => Effect.Effect<void>
   readonly toggleIconTag: (tag: string) => Effect.Effect<void>
+  readonly toggleTagList: Effect.Effect<void>
   readonly clearIconTags: Effect.Effect<void>
   readonly chooseLibraryIcon: (ref: string) => Effect.Effect<void>
   readonly chooseOwnIcon: (icon: OwnIcon) => Effect.Effect<void>
@@ -354,7 +355,7 @@ const make = Effect.gen(function* () {
   /** A new search for all icons with this word */
   const searchIcons = (query: string) =>
     FiberHandle.clear(pendingSearch).pipe(
-      Effect.andThen(update((before) => updateIconDialog(before, { query, tags: [] }))),
+      Effect.andThen(update((before) => updateIconDialog(before, { query, tags: [], showsTags: false }))),
       Effect.andThen(applySearch),
       Effect.asVoid,
     )
@@ -490,6 +491,7 @@ const make = Effect.gen(function* () {
           query: "",
           applied: "",
           tags: [],
+          showsTags: false,
           status: "ready",
           message: "",
         },
@@ -497,7 +499,7 @@ const make = Effect.gen(function* () {
       yield* loadIndexOnce
     }),
     typeIconQuery: (query) =>
-      update((before) => updateIconDialog(before, { query })).pipe(
+      update((before) => updateIconDialog(before, { query, showsTags: false })).pipe(
         Effect.andThen(
           FiberHandle.run(pendingSearch, Effect.sleep(SEARCH_DELAY).pipe(Effect.andThen(applySearch))),
         ),
@@ -512,6 +514,11 @@ const make = Effect.gen(function* () {
           tags: tags.includes(tag) ? tags.filter((other) => other !== tag) : [...tags, tag],
         })
       }),
+    toggleTagList: update((before) =>
+      before.dialog.kind === "icons"
+        ? updateIconDialog(before, { showsTags: !before.dialog.showsTags })
+        : before,
+    ),
     clearIconTags: update((before) => updateIconDialog(before, { tags: [] })),
     chooseLibraryIcon: Effect.fn("Editor.chooseLibraryIcon")(function* (iconRef: string) {
       yield* chooseIcon({ ref: iconRef, art: null }, { backIcon: iconRef, backOwn: null })

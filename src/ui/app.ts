@@ -9,7 +9,7 @@ import { MODES } from "../modes/registry.ts"
 import type { TypographyShape } from "../render/Typography.ts"
 import { deckPanel } from "./deckPanel.ts"
 import { iconDialog, templateDialog } from "./dialogs.ts"
-import { clickOn, takeFiles } from "./dom.ts"
+import { clickOn, hasTouchScreen, takeFiles } from "./dom.ts"
 import { FORMS } from "./forms/index.ts"
 import { fontBarView, headerView } from "./header.ts"
 import { type Preview, createPreviewer } from "./preview.ts"
@@ -76,7 +76,11 @@ const pageView = (view: View, preview: Preview<ModeId>, actions: AppActions): Te
 const syncDialogs = (root: HTMLElement): void => {
   for (const dialog of root.querySelectorAll("dialog")) {
     const shouldOpen = "open" in dialog.dataset
-    if (shouldOpen && !dialog.open) dialog.showModal()
+    if (shouldOpen && !dialog.open) {
+      dialog.showModal()
+      // Without this, the browser selects the search field.
+      if (hasTouchScreen()) dialog.focus()
+    }
     if (!shouldOpen && dialog.open) dialog.close()
   }
 }

@@ -313,6 +313,9 @@ dialog[open] {
   display: flex;
   flex-direction: column;
 }
+dialog:focus-visible {
+  outline: none;
+}
 dialog::backdrop {
   background: #0009;
 }
@@ -346,6 +349,14 @@ dialog .list {
 #dlgI .hint {
   margin: 0;
   padding: 8px 12px;
+}
+#dlgI .bar {
+  display: flex;
+  align-items: center;
+}
+#dlgI .toggle,
+dialog .narrow {
+  display: none;
 }
 #dlgI .browser {
   display: grid;
@@ -572,27 +583,110 @@ footer a {
     font-size: 13px;
   }
 }
-@media (max-width: 700px) {
-  #dlgI .browser {
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+/* On a phone on its side, parts that stay in view would cover the page. */
+@media (max-height: 500px) {
+  header,
+  #deck,
+  #side {
+    position: static;
+    max-height: none;
   }
-  #dlgI .tags {
-    display: flex;
-    gap: 6px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+}
+/* On a phone, a dialog uses the full screen, and all its buttons are large enough for a finger. */
+@media (max-width: 700px), (max-height: 500px) {
+  dialog {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
   }
-  #dlgI .tags button {
-    flex: none;
-    width: auto;
-    border-color: var(--line);
+  dialog .top {
+    padding: 8px;
+  }
+  /* iOS enlarges the page when a field with smaller text gets the focus. */
+  dialog input[type="search"] {
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  dialog .top button {
+    min-width: 44px;
+    padding: 0;
+    font-size: 24px;
+    line-height: 1;
+  }
+  dialog .wide {
+    display: none;
+  }
+  dialog .narrow {
+    display: inline;
+  }
+  dialog .list {
+    overscroll-behavior: contain;
+    padding: 8px;
   }
   #dlgI .chips {
+    flex: none;
     flex-wrap: nowrap;
+    margin: 0;
+    padding: 8px 8px 0;
     overflow: auto;
+    scrollbar-width: none;
   }
   #dlgI .chips button {
     flex: none;
+    min-height: 40px;
+    padding: 0 13px;
+  }
+  #dlgI .bar {
+    gap: 10px;
+    padding: 8px;
+  }
+  #dlgI .hint {
+    flex: none;
+    max-width: 65%;
+    padding: 0;
+  }
+  #dlgI .toggle {
+    display: block;
+    min-width: 72px;
+    min-height: 40px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #dlgI .browser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #dlgI .tags,
+  #dlgI .shows-tags .list {
+    display: none;
+  }
+  #dlgI .shows-tags .tags {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px;
+    align-content: start;
+    border-right: 0;
+    overscroll-behavior: contain;
+  }
+  #dlgI .tags button {
+    align-items: center;
+    min-height: 44px;
+    border-color: var(--line);
+    font-size: 14px;
+  }
+  #dlgI .tags .clear {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  #dlgI .list h3 button {
+    min-height: 40px;
+  }
+  #dlgT .list button {
+    min-height: 44px;
   }
 }
 /* A phone is too narrow for one row, so the modes have their own row. */

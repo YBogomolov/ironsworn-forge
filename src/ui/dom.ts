@@ -30,3 +30,6 @@ export const takeFiles = (event: Event): ReadonlyArray<File> => {
 
 export const clickOn = (selector: string) => (): void =>
   document.querySelector<HTMLElement>(selector)?.click()
+
+/** On a touch screen, the focus on a text field opens the keyboard, and the keyboard hides half of a dialog. */
+export const hasTouchScreen = (): boolean => window.matchMedia("(pointer: coarse)").matches

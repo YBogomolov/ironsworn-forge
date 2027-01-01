@@ -25,6 +25,8 @@ export interface IconDialog {
   readonly applied: string
   /** The selected tags. The visible icons have all of them. */
   readonly tags: ReadonlyArray<string>
+  /** On a small screen, the list of tags takes the place of the icons. */
+  readonly showsTags: boolean
   readonly status: "ready" | "loading" | "failed"
   readonly message: string
 }
