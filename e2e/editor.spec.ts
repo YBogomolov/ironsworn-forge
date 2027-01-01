@@ -217,3 +217,49 @@ test("a hostile file is harmless, and a broken file gives a message", async ({ p
   await expect(status(page)).toContainText("not valid JSON")
   await expect(page.getByLabel("Deck name")).toHaveValue(evil)
 })
+
+for (const mode of ["assets", "delve", "starforged", "sundered-isles"]) {
+  test(`${mode}: prints and saves only the chosen cards`, async ({ page }) => {
+    await page.goto(`/#${mode}`)
+    const name = await page.getByLabel("Deck name").inputValue()
+    const title = (await cardButtons(page).nth(1).locator("b").textContent()) ?? ""
+    const choices = page.getByRole("checkbox", { name: /^Choose / })
+    const bar = page.getByRole("group", { name: "Chosen cards" })
+    await expect(bar).toBeHidden()
+    await choices.nth(1).check()
+    await expect(bar).toContainText("1 of 2 chosen")
+
+    await page.getByRole("checkbox", { name: "Print card backs" }).uncheck()
+    const printed = page.locator("#sheets .sheet > .card")
+    await bar.getByRole("button", { name: "Print" }).click()
+    await expect(page.locator("html")).toHaveAttribute("data-printed", `${name} - ${title}`)
+    await expect(printed).toHaveCount(1)
+    await expect(printed).toContainText(title, { ignoreCase: true })
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")))
+
+    const waiting = page.waitForEvent("download")
+    await bar.getByRole("button", { name: "Save" }).click()
+    const download = await waiting
+    expect(download.suggestedFilename()).toContain(" - ")
+    const saved = await readFile(await download.path(), "utf8")
+    expect(JSON.parse(saved)).toMatchObject({ name, cards: [{ title }] })
+
+    // The commands in the header always use the full deck.
+    const all = page.waitForEvent("download")
+    await page.getByRole("button", { name: "Save deck" }).click()
+    expect(JSON.parse(await readFile(await (await all).path(), "utf8"))).toMatchObject({
+      cards: [{}, { title }],
+    })
+    await page.getByRole("button", { name: "Print or save PDF" }).click()
+    await expect(printed).toHaveCount(2)
+
+    await bar.getByRole("button", { name: "Choose all" }).click()
+    await expect(bar).toContainText("2 of 2 chosen")
+    await bar.getByRole("button", { name: "Choose no" }).click()
+    await expect(bar).toBeHidden()
+    await expect(choices.nth(1)).not.toBeChecked()
+
+    await chooseDeck(page, saved)
+    await expect(cardButtons(page)).toHaveCount(1)
+  })
+}

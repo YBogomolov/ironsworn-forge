@@ -64,8 +64,8 @@ const main = Effect.gen(function* () {
   const editor = yield* Editor
   const typography = yield* Typography
   const drawPage = createPage(queryRoot("#app"), { editor, run }, typography, {
-    saveDeck: () => run(saveDeck),
-    printDeck: () => run(printDeck),
+    saveDeck: (range) => run(saveDeck(range)),
+    printDeck: (range) => run(printDeck(range)),
     readDeck: (file, use) => run(readDeck(file, use)),
   })
   drawPage()

@@ -1,10 +1,11 @@
 import { Effect } from "effect"
 import { html, render } from "lit-html"
+import { iconRefsOf } from "../domain/Deck.ts"
 import { creditsOf } from "../domain/credits.ts"
 import { Typography } from "../render/Typography.ts"
 import { type PrintedCard, drawSheets, pageRule } from "../render/sheets.ts"
 import { Editor } from "./Editor.ts"
-import { type AppState, info, readActive } from "./State.ts"
+import { type CardRange, info, readRange } from "./State.ts"
 
 const container = (): HTMLElement => {
   const element = document.querySelector<HTMLElement>("#sheets")
@@ -12,12 +13,12 @@ const container = (): HTMLElement => {
   return element
 }
 
-/** Draws all sheets of the active deck into the print container. Gives the number of cards. */
-const fillSheets = Effect.gen(function* () {
+/** Draws the sheets of the active deck into the print container. Gives the number of cards. */
+const fillSheets = Effect.fnUntraced(function* (range: CardRange) {
   const editor = yield* Editor
   const typography = yield* Typography
-  const state: AppState = yield* editor.state
-  return readActive(state, ({ deck }, mode) => {
+  const state = yield* editor.state
+  return readRange(state, range, (deck, mode) => {
     const context = { typography, shapes: state.shapes }
     const cards = deck.cards.flatMap((card): ReadonlyArray<PrintedCard> => {
       const printed = {
@@ -44,24 +45,26 @@ export const clearSheets = Effect.sync(() => render(html``, container()))
 
 /** Fills the sheets also if the user prints from the menu of the browser. */
 export const prepareSheets = Effect.suspend(() =>
-  container().querySelector(".sheet") ? Effect.void : Effect.asVoid(fillSheets),
+  container().querySelector(".sheet") ? Effect.void : Effect.asVoid(fillSheets("all")),
 )
 
-export const printDeck = Effect.gen(function* () {
+export const printDeck = Effect.fn("printDeck")(function* (range: CardRange) {
   const editor = yield* Editor
   yield* editor.commit
-  const missing = yield* editor.loadIcons
+  const failed = yield* editor.loadIcons
+  const used = readRange(yield* editor.state, range, iconRefsOf)
+  const missing = failed.filter((ref) => used.includes(ref))
   if (
     missing.length > 0 &&
     !window.confirm(`These icons did not load: ${missing.join(", ")}. Print without them?`)
   ) {
     return
   }
-  if ((yield* fillSheets) === 0) {
+  if ((yield* fillSheets(range)) === 0) {
     yield* editor.notify(info("No cards to print. Set the number of copies."))
     return
   }
-  const name = readActive(yield* editor.state, ({ deck }, mode) => deck.name || mode.name)
+  const name = readRange(yield* editor.state, range, (_deck, _mode, rangeName) => rangeName)
   // The browser suggests the title of the page as the name of the PDF file.
   yield* Effect.acquireUseRelease(
     Effect.sync(() => {

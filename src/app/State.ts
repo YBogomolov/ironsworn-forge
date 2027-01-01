@@ -1,10 +1,10 @@
 import type { OwnIcon } from "../domain/Icon.ts"
 import type { IndexedIcon } from "../domain/iconSearch.ts"
-import type { Mode, ModeId } from "../modes/Mode.ts"
+import type { DeckIn, Mode, ModeId } from "../modes/Mode.ts"
 import { MODES } from "../modes/registry.ts"
 import type { FontName } from "../services/Fonts.ts"
 import type { Shapes } from "../services/IconLibrary.ts"
-import type { Session } from "./Session.ts"
+import { type Session, chosenDeck } from "./Session.ts"
 
 export type Sessions = { readonly [K in ModeId]: Session<K> }
 
@@ -79,3 +79,22 @@ export const updateActive = (
   state: AppState,
   update: <K extends ModeId>(session: Session<K>, mode: Mode<K>) => Session<K>,
 ): AppState => updateSession(state, state.mode, update)
+
+/** The cards that a command prints or saves */
+export type CardRange = "all" | "chosen"
+
+/** Gives the deck with the cards of the range, and a name for its file. */
+export const readRange = <A>(
+  state: AppState,
+  range: CardRange,
+  read: <K extends ModeId>(deck: DeckIn<K>, mode: Mode<K>, name: string) => A,
+): A =>
+  readActive(state, (session, mode) => {
+    const deck = range === "chosen" ? chosenDeck(session) : session.deck
+    const name = deck.name || mode.name
+    if (range === "all") return read(deck, mode, name)
+    const [card] = deck.cards
+    // The other name prevents that the file replaces the file of the full deck.
+    const part = deck.cards.length === 1 && card?.title ? card.title : `${deck.cards.length} cards`
+    return read(deck, mode, `${name} - ${part}`)
+  })

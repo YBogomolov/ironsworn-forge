@@ -161,13 +161,36 @@ main {
   max-height: calc(100vh - var(--head, 60px) - 28px);
   overflow: auto;
 }
+/* The commands for the chosen cards stay in view above a long list. */
+#deck .chosen {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  margin: -8px -8px 6px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+#deck .chosen .btns {
+  padding: 6px 0 0;
+}
+#deck .chosen button {
+  padding: 4px 9px;
+}
+.row label {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  cursor: pointer;
+}
 .row {
   display: grid;
-  grid-template-columns: 1fr 48px;
+  grid-template-columns: 30px minmax(0, 1fr) 48px;
   gap: 6px;
   align-items: center;
   border-radius: 5px;
-  padding: 2px 4px 2px 0;
+  padding: 2px 4px 2px 3px;
 }
 .row.on {
   background: var(--sel);
@@ -177,7 +200,7 @@ main {
   border: 0;
   background: none;
   text-align: left;
-  padding: 7px 10px;
+  padding: 7px 6px 7px 2px;
   overflow: hidden;
 }
 .row b {

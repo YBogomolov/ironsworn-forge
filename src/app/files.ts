@@ -2,7 +2,7 @@
 import { Effect, Schema } from "effect"
 import { deckFileName } from "../domain/deckFile.ts"
 import { Editor } from "./Editor.ts"
-import { problem, readActive } from "./State.ts"
+import { type CardRange, problem, readRange } from "./State.ts"
 
 class FileReadError extends Schema.TaggedError<FileReadError, { readonly brand: unique symbol }>()(
   "FileReadError",
@@ -28,11 +28,11 @@ const download = (name: string, content: string) =>
     (url) => Effect.sync(() => URL.revokeObjectURL(url)),
   )
 
-export const saveDeck = Effect.gen(function* () {
+export const saveDeck = Effect.fn("saveDeck")(function* (range: CardRange) {
   const editor = yield* Editor
   yield* editor.commit
-  const { name, content } = readActive(yield* editor.state, ({ deck }, mode) => ({
-    name: deckFileName(deck.name),
+  const { name, content } = readRange(yield* editor.state, range, (deck, mode, rangeName) => ({
+    name: deckFileName(range === "all" ? deck.name : rangeName),
     content: JSON.stringify(mode.encode(deck), null, 1),
   }))
   yield* download(name, content)

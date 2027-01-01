@@ -9,6 +9,8 @@ export interface Session<K extends ModeId> {
   /** The index of the selected card */
   readonly selected: number
   readonly history: History.History<DeckIn<K>>
+  /** The indexes of the cards that the user chose to print or save. They are not part of the deck. */
+  readonly chosen: ReadonlySet<number>
 }
 
 const withCards = <K extends ModeId>(deck: DeckIn<K>, cards: ReadonlyArray<CardOf<K>>): DeckIn<K> => ({
@@ -21,7 +23,7 @@ const ensureCard = <K extends ModeId>(mode: Mode<K>, deck: DeckIn<K>): DeckIn<K>
 
 export const start = <K extends ModeId>(mode: Mode<K>, deck: DeckIn<K>): Session<K> => {
   const first = ensureCard(mode, deck)
-  return { deck: first, selected: 0, history: History.start(first) }
+  return { deck: first, selected: 0, history: History.start(first), chosen: new Set() }
 }
 
 export const selectedCard = <K extends ModeId>(mode: Mode<K>, { deck, selected }: Session<K>): CardOf<K> =>
@@ -48,6 +50,33 @@ export const updateCardAt = <K extends ModeId>(
     : { ...session, deck: withCards(session.deck, session.deck.cards.with(index, update(card))) }
 }
 
+/** Moves the choice to the new indexes. `move` gives undefined for a card that is not in the deck any more. */
+const moveChosen = (
+  chosen: ReadonlySet<number>,
+  move: (index: number) => number | undefined,
+): ReadonlySet<number> => new Set([...chosen].map(move).filter((index) => index !== undefined))
+
+export const choose = <K extends ModeId>(
+  session: Session<K>,
+  index: number,
+  isChosen: boolean,
+): Session<K> => {
+  const others = [...session.chosen].filter((other) => other !== index)
+  return { ...session, chosen: new Set(isChosen ? [...others, index] : others) }
+}
+
+export const chooseAll = <K extends ModeId>(session: Session<K>, isChosen: boolean): Session<K> => ({
+  ...session,
+  chosen: new Set(isChosen ? session.deck.cards.keys() : []),
+})
+
+/** The deck with only the chosen cards */
+export const chosenDeck = <K extends ModeId>({ deck, chosen }: Session<K>): DeckIn<K> =>
+  withCards(
+    deck,
+    deck.cards.filter((_, index) => chosen.has(index)),
+  )
+
 /** Adds a card after the selected card, and selects it. */
 export const insert = <K extends ModeId>(session: Session<K>, card: CardOf<K>): Session<K> => {
   const index = session.selected + 1
@@ -55,6 +84,7 @@ export const insert = <K extends ModeId>(session: Session<K>, card: CardOf<K>): 
     ...session,
     deck: withCards(session.deck, session.deck.cards.toSpliced(index, 0, card)),
     selected: index,
+    chosen: moveChosen(session.chosen, (i) => (i < index ? i : i + 1)),
   }
 }
 
@@ -67,6 +97,10 @@ export const moveSelected = <K extends ModeId>(session: Session<K>, steps: -1 | 
     ...session,
     deck: withCards(session.deck, cards.with(target, card).with(session.selected, other)),
     selected: target,
+    chosen: moveChosen(session.chosen, (i) => {
+      if (i === target) return session.selected
+      return i === session.selected ? target : i
+    }),
   }
 }
 
@@ -75,6 +109,10 @@ export const removeSelected = <K extends ModeId>(mode: Mode<K>, session: Session
   ...session,
   deck: ensureCard(mode, withCards(session.deck, session.deck.cards.toSpliced(session.selected, 1))),
   selected: Math.max(0, session.selected - 1),
+  chosen: moveChosen(session.chosen, (i) => {
+    if (i === session.selected) return undefined
+    return i < session.selected ? i : i - 1
+  }),
 })
 
 /** Adds the cards of another deck at the end, and selects the first of them. */
@@ -96,9 +134,24 @@ export const commit = <K extends ModeId>(session: Session<K>): Session<K> => ({
   history: History.record(session.history, session.deck),
 })
 
+/** Finds the card of `before` in `after`. A card that only has other text is at the same index. */
+const followCard =
+  (before: ReadonlyArray<unknown>, after: ReadonlyArray<unknown>) =>
+  (index: number): number | undefined => {
+    if (after[index] === before[index]) return index
+    const found = after.indexOf(before[index])
+    if (found !== -1) return found
+    return before.length === after.length ? index : undefined
+  }
+
 /** Undo is -1 and redo is 1. */
 export const travel = <K extends ModeId>(session: Session<K>, steps: -1 | 1): Session<K> => {
   const committed = commit(session)
   const [history, deck] = History.move(committed.history, steps) ?? [committed.history, committed.deck]
-  return { deck, history, selected: Math.min(session.selected, deck.cards.length - 1) }
+  return {
+    deck,
+    history,
+    selected: Math.min(session.selected, deck.cards.length - 1),
+    chosen: moveChosen(session.chosen, followCard(session.deck.cards, deck.cards)),
+  }
 }

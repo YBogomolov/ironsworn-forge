@@ -58,6 +58,8 @@ The browser keeps one deck for each mode. Different addresses do not share decks
 
 **Open deck** replaces the current deck. **Append from file** adds the cards of a file to the end of the current deck. The name and the print settings of the current deck do not change.
 
+To print or save only some cards, select their check boxes in the card list. A bar above the list shows the number of chosen cards. **Print** and **Save** in this bar use only the chosen cards. The number of copies of each card also applies here. The commands in the header always use the full deck. The page forgets the choice when you reload it or open another deck.
+
 Starforged and Sundered Isles use the same card data. To convert a deck from one style to the other, open the mode that you want, then use **Append from file**.
 
 ## Check a deck from the command line

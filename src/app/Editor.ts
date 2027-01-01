@@ -11,7 +11,7 @@ import {
   type Stream,
   SubscriptionRef,
 } from "effect"
-import type { DeckSettings } from "../domain/Deck.ts"
+import { type DeckSettings, iconRefsOf } from "../domain/Deck.ts"
 import { type DeckFile, DeckFileError, parseDeckFile } from "../domain/deckFile.ts"
 import { type CardIcon, type IconStyle, type OwnIcon, libraryIcon } from "../domain/Icon.ts"
 import { isStarGame } from "../domain/StarDeck.ts"
@@ -57,6 +57,9 @@ export interface EditorShape {
   readonly redo: Effect.Effect<void>
 
   readonly selectCard: (index: number) => Effect.Effect<void>
+  /** Chooses a card to print or save. It stays in the deck. */
+  readonly chooseCard: (index: number, isChosen: boolean) => Effect.Effect<void>
+  readonly chooseAllCards: (isChosen: boolean) => Effect.Effect<void>
   readonly addCard: (button: number) => Effect.Effect<void>
   readonly addTemplate: (template: number) => Effect.Effect<void>
   readonly duplicateCard: Effect.Effect<void>
@@ -250,11 +253,7 @@ const make = Effect.gen(function* () {
 
   const loadIcons = Effect.gen(function* () {
     const current = yield* state
-    const refs = readActive(current, ({ deck }) => [
-      ...deck.cards.filter((card) => !card.icon.art).map((card) => card.icon.ref),
-      ...(deck.backOwn ? [] : [deck.backIcon]),
-    ])
-    const failed = yield* library.load(refs)
+    const failed = yield* library.load(readActive(current, ({ deck }) => iconRefsOf(deck)))
     const shapes = yield* library.shapes
     yield* update((before) => (before.shapes === shapes ? before : { ...before, shapes }))
     return failed
@@ -377,6 +376,10 @@ const make = Effect.gen(function* () {
         Effect.andThen(loadIcons),
         Effect.asVoid,
       ),
+    chooseCard: (index, isChosen) =>
+      update((before) => updateActive(before, (session) => Session.choose(session, index, isChosen))),
+    chooseAllCards: (isChosen) =>
+      update((before) => updateActive(before, (session) => Session.chooseAll(session, isChosen))),
     addCard: (button) =>
       addCardWith((before) =>
         updateActive(before, (session, mode) => {

@@ -3,7 +3,7 @@ import { type TemplateResult, html, render } from "lit-html"
 import { keyed } from "lit-html/directives/keyed.js"
 import type { FileUse } from "../app/files.ts"
 import { selectedCard } from "../app/Session.ts"
-import { info } from "../app/State.ts"
+import { type CardRange, info } from "../app/State.ts"
 import type { ModeId } from "../modes/Mode.ts"
 import { MODES } from "../modes/registry.ts"
 import type { TypographyShape } from "../render/Typography.ts"
@@ -17,8 +17,8 @@ import { sidePanel } from "./sidePanel.ts"
 import type { View } from "./View.ts"
 
 export interface AppActions {
-  readonly saveDeck: () => void
-  readonly printDeck: () => void
+  readonly saveDeck: (range: CardRange) => void
+  readonly printDeck: (range: CardRange) => void
   readonly readDeck: (file: File, use: FileUse) => void
 }
 
@@ -62,13 +62,16 @@ const fileInputs = ({ editor, run }: View, actions: AppActions): TemplateResult 
 
 const pageView = (view: View, preview: Preview<ModeId>, actions: AppActions): TemplateResult =>
   html`${headerView(view, {
-    save: actions.saveDeck,
-    print: actions.printDeck,
+    save: () => actions.saveDeck("all"),
+    print: () => actions.printDeck("all"),
     openFile: clickOn("#open-file"),
     appendFile: clickOn("#append-file"),
   })}
     ${fontBarView(view)}
-    <main>${deckPanel(view, preview)}${formPanel(view, preview)}${sidePanel(view, preview)}</main>
+    <main>${deckPanel(view, preview, {
+      save: () => actions.saveDeck("chosen"),
+      print: () => actions.printDeck("chosen"),
+    })}${formPanel(view, preview)}${sidePanel(view, preview)}</main>
     ${FOOTER} ${iconDialog(view)} ${templateDialog(view)} ${fileInputs(view, actions)}
     <datalist id="types">${MODES[view.state.mode].types.map((type) => html`<option>${type}</option>`)}</datalist>`
 

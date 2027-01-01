@@ -63,6 +63,12 @@ export interface DeckOf<Card extends CardBase> extends DeckSettings {
   readonly cards: ReadonlyArray<Card>
 }
 
+/** The library icons that the deck needs */
+export const iconRefsOf = ({ cards, backOwn, backIcon }: DeckOf<CardBase>): ReadonlyArray<string> => [
+  ...cards.filter((card) => !card.icon.art).map((card) => card.icon.ref),
+  ...(backOwn ? [] : [backIcon]),
+]
+
 export const Ability = Schema.Struct({
   /** The ability is marked at the start */
   on: flag(false),

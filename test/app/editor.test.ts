@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "@effect/vitest"
 import { Effect } from "effect"
 import { TestClock } from "effect/testing"
 import { Editor } from "../../src/app/Editor.ts"
+import * as Session from "../../src/app/Session.ts"
 import { MODES } from "../../src/modes/registry.ts"
 import { answerAll, fakeHttp, fakeStorage, testLayer } from "../layers.ts"
 
@@ -48,6 +49,42 @@ describe("Editor", () => {
         yield* setTitle("A")
         yield* editor.undo
         expect((yield* assetTitles)[0]).toBe("Vow-blade")
+      }),
+    ),
+  )
+
+  it.effect("keeps the choice on the same cards when the deck changes", () =>
+    run(
+      Effect.gen(function* () {
+        const editor = yield* Editor
+        const chosen = Effect.map(editor.state, ({ sessions: { asset } }) =>
+          Session.chosenDeck(asset).cards.map(({ title }) => title),
+        )
+        yield* editor.chooseCard(1, true)
+        expect(yield* chosen).toEqual(["Goat"])
+        yield* editor.addCard(0)
+        expect((yield* assetTitles)[2]).toBe("Goat")
+        expect(yield* chosen).toEqual(["Goat"])
+        yield* editor.moveCard(1)
+        expect((yield* assetTitles)[1]).toBe("Goat")
+        expect(yield* chosen).toEqual(["Goat"])
+        yield* editor.undo
+        expect(yield* chosen).toEqual(["Goat"])
+        yield* editor.undo
+        expect(yield* assetTitles).toEqual(["Vow-blade", "Goat"])
+        expect(yield* chosen).toEqual(["Goat"])
+
+        yield* editor.selectCard(1)
+        yield* setTitle("Old goat")
+        expect(yield* chosen).toEqual(["Old goat"])
+        yield* editor.undo
+        expect(yield* chosen).toEqual(["Goat"])
+        yield* editor.removeCard
+        expect(yield* chosen).toEqual([])
+        yield* editor.chooseAllCards(true)
+        expect(yield* chosen).toEqual(["Vow-blade"])
+        yield* editor.newDeck
+        expect(yield* chosen).toEqual([])
       }),
     ),
   )
