@@ -106,7 +106,7 @@ test("continues with one warning if the icon library is not available", async ()
 
 test("limits the check and the contact sheet to one card", async () => {
   const testInfo = test.info()
-  const json = deck([card("One", LONG, { id: 1 }), card("Two", "Text", { icon: { ref: "lorc/cat" } })])
+  const json = deck([card("One", LONG, { note: 1 }), card("Two", "Text", { icon: { ref: "lorc/cat" } })])
   const width = async (name: string, options: CheckOptions) => {
     const png = testInfo.outputPath(name)
     const report = await check(json, { ...options, png })
@@ -153,7 +153,7 @@ test("gives the exit codes and stops its browser", async () => {
   const good = testInfo.outputPath("good.json")
   const bad = testInfo.outputPath("bad.json")
   await writeFile(good, deck([card("One")]))
-  await writeFile(bad, deck([card("One", "Text", { id: 1 })]))
+  await writeFile(bad, deck([card("One", "Text", { note: 1 })]))
   const run = async (file: string) => {
     const command = start(file)
     const seen = new Set<number>()

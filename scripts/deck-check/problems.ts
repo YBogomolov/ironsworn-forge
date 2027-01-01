@@ -13,12 +13,16 @@ const MAX_VALUE_LENGTH = 40
 /** The app leaves out these keys of an icon if the picture is not valid. */
 const PICTURE_KEYS = new Set(["data", "fit", "src", "style"])
 
+/** The first versions of the app saved a random "id" in each card. It has no effect. */
+const OLD_KEY = /^cards\[\d+\]\.id$/
+
 const show = (value: unknown): string => {
   const json = JSON.stringify(value)
   return json.length > MAX_VALUE_LENGTH ? `${json.slice(0, MAX_VALUE_LENGTH)}…` : json
 }
 
 const compareMissing = (path: string, key: string, value: unknown): ReadonlyArray<Problem> => {
+  if (OLD_KEY.test(path)) return []
   if (!PICTURE_KEYS.has(key)) return [{ path, message: UNKNOWN_KEY }]
   return value === null ? [] : [{ path, message: `${show(value)} is not valid and was dropped` }]
 }

@@ -38,7 +38,7 @@ For the options of `deck:check`, read [Check a deck](README.md#check-a-deck-from
 
 ## Deck format
 
-A deck is a JSON object with a list `cards`. If a key is missing, the app uses its default value. An unknown key is a problem. `schema/deck.schema.json` describes the complete file that the app saves, so a deck with missing keys does not agree with it.
+A deck is a JSON object with a list `cards`. If a key is missing, the app uses its default value. An unknown key is a problem, except the `id` of a card in older files. `schema/deck.schema.json` describes the complete file that the app saves, so a deck with missing keys does not agree with it.
 
 The app finds the game from the content:
 

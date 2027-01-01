@@ -35,10 +35,20 @@ describe("the problems of a deck file", () => {
     ])
   })
 
+  it("accepts the card ids of older versions, but no other id", () => {
+    const old = { title: "Old", id: "wcu4n249" }
+    expect(problemsOf("asset", { cards: [old, old] })).toEqual([])
+    expect(problemsOf("delve", { cards: [{ ...old, kind: "Theme" }] })).toEqual([])
+    expect(problemsOf("starforged", { id: "a", cards: [{ ...old, icon: { id: "b" } }] })).toEqual([
+      "id: unknown key",
+      "cards[0].icon.id: unknown key",
+    ])
+  })
+
   it("joins the same unknown key of many cards", () => {
-    expect(problemsOf("asset", { game: "x", cards: [{ id: 1 }, { id: 2 }, { it: 3 }] })).toEqual([
+    expect(problemsOf("asset", { game: "x", cards: [{ note: 1 }, { note: 2 }, { it: 3 }] })).toEqual([
       "game: unknown key",
-      "cards[*].id: unknown key (2 cards)",
+      "cards[*].note: unknown key (2 cards)",
       "cards[2].it: unknown key",
     ])
   })
@@ -97,6 +107,6 @@ describe("the report", () => {
 
   it("accepts a smaller text size", () => {
     expect(hasProblem(report)).toBe(false)
-    expect(hasProblem({ ...report, problems: [{ path: "id", message: "unknown key" }] })).toBe(true)
+    expect(hasProblem({ ...report, problems: [{ path: "note", message: "unknown key" }] })).toBe(true)
   })
 })
