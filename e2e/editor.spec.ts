@@ -234,7 +234,8 @@ for (const mode of ["assets", "delve", "starforged", "sundered-isles"]) {
     await bar.getByRole("button", { name: "Print" }).click()
     await expect(page.locator("html")).toHaveAttribute("data-printed", `${name} - ${title}`)
     await expect(printed).toHaveCount(1)
-    await expect(printed).toContainText(title, { ignoreCase: true })
+    // A wide font puts the title on two lines, and then the text has no space between them.
+    await expect(printed).toContainText(new RegExp(title.replaceAll(" ", String.raw`\s*`), "i"))
     await page.evaluate(() => window.dispatchEvent(new Event("afterprint")))
 
     const waiting = page.waitForEvent("download")
