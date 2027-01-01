@@ -167,6 +167,9 @@ const StrictStarCard = Schema.Struct({
   ink: Star.StarCard.fields.ink.to.annotate({
     description: "How the icon is drawn: white with an outline, dark, or white",
   }),
+  design: Star.StarCard.fields.design.to.annotate({
+    description: "The game whose design the card has, or an empty text for the design of the deck",
+  }),
   source: Star.StarCard.fields.source.to.annotate({
     description: 'The game of the official text, if "official" is true. It selects the credits.',
   }),

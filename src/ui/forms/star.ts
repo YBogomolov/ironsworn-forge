@@ -1,5 +1,13 @@
 import { html, nothing } from "lit-html"
-import { type Ink, type StarTrack, isInk, isOwnColour } from "../../domain/StarDeck.ts"
+import {
+  type Ink,
+  STAR_GAME_NAMES,
+  type StarGame,
+  type StarTrack,
+  isInk,
+  isOwnColour,
+  isStarGame,
+} from "../../domain/StarDeck.ts"
 import { TINTS, tintOf } from "../../render/star/style.ts"
 import { syncValue } from "../directives.ts"
 import { textOf } from "../dom.ts"
@@ -38,22 +46,31 @@ const newTrack = (kind: string, type: string): StarTrack => {
 
 const withoutColon = (label: string): string => label.replace(/:$/, "")
 
-export const starForm = ({ card, edit, change }: FormProps<"starforged"> | FormProps<"isles">) => {
-  const { track } = card
-  const hasOwnColour = isOwnColour(card.colour)
-  const setTrack = (next: StarTrack) => edit((current) => ({ ...current, track: next }))
-  return html`<div class="two">
+const DESIGN_CHOICES: ReadonlyArray<Choice> = Object.entries(STAR_GAME_NAMES)
+
+/** `game` is the game of the deck. A card without its own design has the design of this game. */
+export const starForm =
+  (game: StarGame) =>
+  ({ card, edit, change }: FormProps<"starforged"> | FormProps<"isles">) => {
+    const { track } = card
+    const hasOwnColour = isOwnColour(card.colour)
+    const setTrack = (next: StarTrack) => edit((current) => ({ ...current, track: next }))
+    return html`<div class="two">
       ${textField({ label: "Title", id: "card-title" }, card.title, (title) => edit((current) => ({ ...current, title })))}
       ${textField({ label: "Asset type", list: "types" }, card.type, (type) => edit((current) => ({ ...current, type })))}
     </div>
     <div class="two">
+      ${selectField("Design", DESIGN_CHOICES, card.design || game, (choice) =>
+        change((current) => ({ ...current, design: isStarGame(choice) && choice !== game ? choice : "" })),
+      )}
       ${selectField("Colour", COLOUR_CHOICES, hasOwnColour ? OWN_COLOUR : card.colour, (choice) =>
         change((current) => ({ ...current, colour: choice === OWN_COLOUR ? tintOf(current).type : choice })),
       )}
+    </div>
+    <div class="two">
       ${selectField("Icon drawing", INK_CHOICES, card.ink, (ink) =>
         change((current) => ({ ...current, ink: isInk(ink) ? ink : current.ink })),
       )}
-    </div>
     ${
       hasOwnColour
         ? html`<label class="f">Your own colour<input type="color" .value=${syncValue(card.colour.toLowerCase())} @input=${(
@@ -64,6 +81,7 @@ export const starForm = ({ card, edit, change }: FormProps<"starforged"> | FormP
           }}></label>`
         : nothing
     }
+    </div>
     ${listField(
       { label: "Write-in fields, separated by commas", placeholder: "Name" },
       card.fields,
@@ -128,4 +146,4 @@ export const starForm = ({ card, edit, change }: FormProps<"starforged"> | FormP
             <p class="hint">Grey boxes are for values that a later ability unlocks. A track can have two conditions.</p>`
         : nothing
     }`
-}
+  }

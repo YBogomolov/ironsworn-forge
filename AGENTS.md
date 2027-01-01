@@ -50,15 +50,16 @@ Fields of all decks: `name`, `backWord`, `backIcon`, `paper` (`A4` or `Letter`),
 
 Fields of all cards: `title`, `icon`, `official` (only for copies of official cards).
 
-| Cards                      | More fields                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| Ironsworn                  | `type`, `fields`, `preamble`, `abilities`, `track`                                      |
-| Starforged, Sundered Isles | The same fields, `colour`, `ink` (`outline`, `dark` or `white`, for the icon), `source` |
-| Delve                      | `kind` (`Theme` or `Domain`), `label`, `tagline`, `features`, `dangers`, `own`          |
+| Cards                      | More fields                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| Ironsworn                  | `type`, `fields`, `preamble`, `abilities`, `track`                                                |
+| Starforged, Sundered Isles | The same fields, `colour`, `ink` (`outline`, `dark` or `white`, for the icon), `design`, `source` |
+| Delve                      | `kind` (`Theme` or `Domain`), `label`, `tagline`, `features`, `dangers`, `own`                    |
 
 - `fields` has a maximum of 3 labels for write-in lines.
 - `abilities` is a list of `{ "on": true, "text": "..." }`. `on` marks the ability at the start. Official cards have three.
 - `features` and `dangers` are lists of `{ "r": "1-4", "t": "..." }`. `r` is the roll range.
+- `design` is `starforged` or `sundered-isles`. If it is missing or empty, the card has the design of the deck.
 - `source` is `starforged` or `sundered-isles`, for official text. It selects the credits. If it is missing, the app uses the game of the file.
 - `own` is `true` if the card does not use the standard roll ranges.
 

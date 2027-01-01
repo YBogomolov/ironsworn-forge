@@ -59,11 +59,11 @@ test("inserts an official card", async ({ page }) => {
   await expect(title).toBeFocused()
 })
 
-for (const [mode, other, title] of [
-  ["starforged", "Sundered Isles", "Cutthroat"],
-  ["sundered-isles", "Starforged", "Augmented"],
+for (const [mode, other, title, ownLook, otherLook] of [
+  ["starforged", "Sundered Isles", "Cutthroat", "starforged", "isles"],
+  ["sundered-isles", "Starforged", "Augmented", "isles", "starforged"],
 ] as const) {
-  test(`${mode}: inserts an official card of ${other}`, async ({ page }) => {
+  test(`${mode}: inserts an official card of ${other} with its design`, async ({ page }) => {
     await page.goto(`/#${mode}`)
     await page.getByRole("button", { name: "From official" }).click()
     const dialog = page.getByRole("dialog", { name: "Official cards" })
@@ -75,6 +75,23 @@ for (const [mode, other, title] of [
     await expect(page.getByLabel("Title", { exact: true })).toHaveValue(new RegExp(title, "i"))
     await expect(page).toHaveURL(new RegExp(`#${mode}$`))
     await expect(cardButtons(page)).toHaveCount(3)
+
+    const card = stage(page).locator(".card")
+    const design = page.getByRole("combobox", { name: "Design" })
+    await expect(design.locator("option:checked")).toHaveText(other)
+    await expect(card).toContainClass(otherLook)
+    await page.getByRole("button", { name: "Print or save PDF" }).click()
+    await expect(page.locator(`#sheets .card.${otherLook}`)).toHaveCount(1)
+    await expect(page.locator(`#sheets .card.${ownLook}`)).toHaveCount(2)
+
+    await design.selectOption(mode)
+    await expect(card).toContainClass(ownLook)
+    await page.getByRole("button", { name: "Undo" }).click()
+    await expect(card).toContainClass(otherLook)
+    await page.reload()
+    await expect(page.locator("#sheets .card")).toHaveCount(0)
+    await cardButtons(page).filter({ hasText: title }).click()
+    await expect(card).toContainClass(otherLook)
   })
 }
 

@@ -7,6 +7,6 @@ import { starForm } from "./star.ts"
 export const FORMS: { readonly [K in ModeId]: Form<K> } = {
   asset: assetForm,
   delve: delveForm,
-  starforged: starForm,
-  isles: starForm,
+  starforged: starForm("starforged"),
+  isles: starForm("sundered-isles"),
 }

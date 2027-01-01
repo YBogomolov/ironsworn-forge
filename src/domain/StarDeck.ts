@@ -18,6 +18,11 @@ export const StarGame = Schema.Literals(["starforged", "sundered-isles"])
 export type StarGame = typeof StarGame.Type
 export const isStarGame = Schema.is(StarGame)
 
+export const STAR_GAME_NAMES: Readonly<Record<StarGame, string>> = {
+  starforged: "Starforged",
+  "sundered-isles": "Sundered Isles",
+}
+
 export const NumberTrack = Schema.Struct({
   kind: Schema.Literal("numbers"),
   max: Schema.Int,
@@ -64,8 +69,8 @@ export const Ink = Schema.Literals(["outline", "dark", "white"])
 export type Ink = typeof Ink.Type
 export const isInk = Schema.is(Ink)
 
-/** The game of the official text of a card. Each game has its own license. It is empty if the text is not official. */
-export const StarSource = Schema.Literals(["", ...StarGame.literals])
+const OptionalStarGame = Schema.Literals(["", ...StarGame.literals])
+const optionalStarGame = lenient(OptionalStarGame, (input) => (isStarGame(input) ? input : ""))
 
 export const StarCard = Schema.Struct({
   type: text("Path"),
@@ -79,7 +84,10 @@ export const StarCard = Schema.Struct({
     return isTintName(colour) || isOwnColour(colour) ? colour : ""
   }),
   ink: lenient(Ink, (input) => (isInk(input) ? input : "outline")),
-  source: lenient(StarSource, (input) => (isStarGame(input) ? input : "")),
+  /** The game whose design the card has. An empty string selects the design of the deck. */
+  design: optionalStarGame,
+  /** The game of the official text. Each game has its own license. It is empty if the text is not official. */
+  source: optionalStarGame,
   ...cardFields,
 })
 export type StarCard = typeof StarCard.Type
@@ -93,6 +101,7 @@ export const blankStarCard = (): StarCard => ({
   track: null,
   colour: "",
   ink: "outline",
+  design: "",
   source: "",
   icon: libraryIcon(),
   official: false,

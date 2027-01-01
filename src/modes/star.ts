@@ -2,10 +2,12 @@
 import { Schema } from "effect"
 import sunderedIslesCards from "../data/sundered-isles.json" with { type: "json" }
 import starforgedCards from "../data/starforged.json" with { type: "json" }
+import type { GameCredits } from "../domain/credits.ts"
 import type { DeckDefaults } from "../domain/Deck.ts"
 import { libraryIcon } from "../domain/Icon.ts"
 import { toRecord } from "../domain/lenient.ts"
 import {
+  STAR_GAME_NAMES,
   type StarCard,
   type StarDeck,
   type StarGame,
@@ -19,25 +21,31 @@ import type { StarLook } from "../render/star/style.ts"
 import type { Mode, ModeDefinition } from "./Mode.ts"
 import { ASSET_SHEET, ASSET_SIZE, mergeMoves } from "./shared.ts"
 
-interface OfficialSet {
-  readonly name: string
+interface GameSpec {
   readonly cards: ReadonlyArray<object>
-  readonly credit: string
+  readonly look: StarLook
+  readonly credits: GameCredits
 }
 
-/** The two games are compatible, so each mode offers the official cards of both. */
-const OFFICIAL_SETS: Readonly<Record<StarGame, OfficialSet>> = {
+/** The two games are compatible, so each mode offers the official cards and the design of both. */
+const GAMES: Readonly<Record<StarGame, GameSpec>> = {
   starforged: {
-    name: "Starforged",
     cards: starforgedCards,
-    credit:
-      "Includes text from Ironsworn: Starforged Assets by Shawn Tomkin, tomkinpress.com, CC BY 4.0, with possible changes.",
+    look: "starforged",
+    credits: {
+      official:
+        "Includes text from Ironsworn: Starforged Assets by Shawn Tomkin, tomkinpress.com, CC BY 4.0, with possible changes.",
+      layout: "Card layout after Ironsworn: Starforged Assets by Shawn Tomkin.",
+    },
   },
   "sundered-isles": {
-    name: "Sundered Isles",
     cards: sunderedIslesCards,
-    credit:
-      "Includes text from Sundered Isles Assets by Shawn Tomkin, tomkinpress.com, CC BY-NC-SA 4.0, with possible changes. Not for sale.",
+    look: "isles",
+    credits: {
+      official:
+        "Includes text from Sundered Isles Assets by Shawn Tomkin, tomkinpress.com, CC BY-NC-SA 4.0, with possible changes. Not for sale.",
+      layout: "Card layout after Sundered Isles Assets by Shawn Tomkin.",
+    },
   },
 }
 
@@ -51,14 +59,13 @@ interface StarOptions<K extends StarLook> {
   readonly types: ReadonlyArray<string>
   readonly iconHint: string
   readonly iconSubjects: string
-  readonly layoutCredit: string
 }
 
 const makeStarMode = <K extends StarLook>(
   options: StarOptions<K>,
 ): ModeDefinition<K, StarCard, StarDeck, TextFit> => {
   const { id, game, otherGame, backIcon } = options
-  const { name, credit } = OFFICIAL_SETS[game]
+  const name = STAR_GAME_NAMES[game]
   const defaults: DeckDefaults = { name, backWord: name, backIcon, backs: false }
   const schema = starDeck(game, defaults)
   const decodeFields = Schema.decodeUnknownSync(schema)
@@ -71,14 +78,16 @@ const makeStarMode = <K extends StarLook>(
     return { ...deck, cards }
   }
   const templatesOf = (source: StarGame) => {
-    const official = OFFICIAL_SETS[source].cards.map((card) => ({ ...card, official: true, source }))
+    const design = source === game ? "" : source
+    const official = GAMES[source].cards.map((card) => ({ ...card, official: true, design, source }))
     return decode({ cards: official }).cards.map((card) => ({
       title: card.title,
       subtitle: card.type,
-      group: OFFICIAL_SETS[source].name,
+      group: STAR_GAME_NAMES[source],
       card,
     }))
   }
+  const lookOf = ({ design }: StarCard): StarLook => GAMES[design || game].look
   // The cards of the game come first.
   const templates = [game, otherGame].flatMap(templatesOf)
   return {
@@ -90,12 +99,17 @@ const makeStarMode = <K extends StarLook>(
     decode,
     encode: Schema.encodeSync(schema),
     blank: blankStarCard,
-    newCards: [{ label: "New card", make: ({ type, colour }) => ({ ...blankStarCard(), type, colour }) }],
+    newCards: [
+      {
+        label: "New card",
+        make: ({ type, colour, design }) => ({ ...blankStarCard(), type, colour, design }),
+      },
+    ],
     mergeSettings: mergeMoves,
 
     subtitle: (card) => card.type,
-    render: renderStar(id),
-    renderBack: renderStarBack(id),
+    render: (card, deck, context) => renderStar(lookOf(card), card, deck, context),
+    renderBack: (card, deck, context) => renderStarBack(lookOf(card), card, deck, context),
     fits: (fit) => fit.fits,
     describeFit: describeStarFit,
 
@@ -109,9 +123,12 @@ const makeStarMode = <K extends StarLook>(
     iconHint: options.iconHint,
     iconSubjects: options.iconSubjects.split(" "),
     credits: {
-      official: credit,
-      layout: options.layoutCredit,
-      borrowed: ({ source }) => (source === otherGame ? OFFICIAL_SETS[source].credit : undefined),
+      ...GAMES[game].credits,
+      other: {
+        ...GAMES[otherGame].credits,
+        hasText: ({ source }) => source === otherGame,
+        hasLayout: ({ design }) => design === otherGame,
+      },
     },
   }
 }
@@ -133,7 +150,6 @@ export const starforgedMode: Mode<"starforged"> = makeStarMode({
   iconHint: "rocket",
   iconSubjects:
     "spaceship rocket robot laser planet star helmet satellite radar engine gear circuit alien gun shield crystal skull eye brain dna medical wrench",
-  layoutCredit: "Card layout after Ironsworn: Starforged Assets by Shawn Tomkin.",
   sampleCards: [
     {
       ...blankStarCard(),
@@ -191,7 +207,6 @@ export const islesMode: Mode<"isles"> = makeStarMode({
   iconHint: "anchor",
   iconSubjects:
     "ship anchor sail cannon compass map sword pistol skull kraken fish shark bird island wave treasure coin rope flag ghost moon storm",
-  layoutCredit: "Card layout after Sundered Isles Assets by Shawn Tomkin.",
   sampleCards: [
     {
       ...blankStarCard(),

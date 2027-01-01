@@ -563,6 +563,11 @@
           "enum": ["outline", "dark", "white"],
           "description": "How the icon is drawn: white with an outline, dark, or white"
         },
+        "design": {
+          "type": "string",
+          "enum": ["", "starforged", "sundered-isles"],
+          "description": "The game whose design the card has, or an empty text for the design of the deck"
+        },
         "source": {
           "type": "string",
           "enum": ["", "starforged", "sundered-isles"],
@@ -580,6 +585,7 @@
         "track",
         "colour",
         "ink",
+        "design",
         "source"
       ],
       "additionalProperties": false

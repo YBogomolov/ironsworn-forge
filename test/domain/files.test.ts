@@ -62,7 +62,18 @@ describe("creditsOf", () => {
     expect(textFor("Starforged")).not.toContain(isles)
     expect(textFor("Starforged", "Sundered Isles")).toContain(texts.official)
     expect(textFor("Starforged", "Sundered Isles", "Sundered Isles").split(isles)).toHaveLength(2)
-    expect(textFor("Sundered Isles")).toContain(texts.layout)
     expect(textFor("Sundered Isles")).toContain(isles)
+    expect(textFor("Sundered Isles")).not.toContain("Starforged")
+  })
+
+  it("names each design in a deck without official text", () => {
+    const { startDeck: deck, blank, credits: texts } = MODES.starforged
+    const own = blank()
+    const other = { ...own, design: "sundered-isles" } as const
+    const textFor = (...cards: ReadonlyArray<typeof own>) =>
+      creditsOf({ ...deck, backs: false, cards }, texts)
+    expect(textFor(own)).not.toContain("Sundered Isles")
+    expect(textFor(other)).not.toContain(texts.layout)
+    expect(textFor(own, other)).toContain(`${texts.layout} ${MODES.isles.credits.layout}`)
   })
 })
