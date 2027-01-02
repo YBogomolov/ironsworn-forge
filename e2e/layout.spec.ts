@@ -109,3 +109,26 @@ test("the list of official cards shows the full text of each button", async ({ p
   )
   expect(cut).toBe(0)
 })
+
+// itch.io shows the site in such a frame.
+test("the page scrolls in a frame that does not scroll", async ({ page }) => {
+  await page.route("**/frame.html", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<body style="margin:0"><iframe src="/#starforged" scrolling="no" style="border:0;width:100vw;height:100vh;display:block"></iframe>',
+    }),
+  )
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 1500, height: 600 })
+  await page.goto("/frame.html")
+  const frame = page.frameLocator("iframe")
+  const form = frame.getByRole("region", { name: "Card editor" })
+  const footer = frame.locator("footer")
+  await expect(frame.locator("#stage svg").first()).toBeAttached()
+  await expect(footer).not.toBeInViewport()
+
+  const box = await form.boundingBox()
+  if (!box) throw new Error("The card editor is not visible")
+  await page.mouse.move(box.x + box.width / 2, 400)
+  await page.mouse.wheel(0, 10_000)
+  await expect(footer).toBeInViewport()
+})

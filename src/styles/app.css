@@ -23,6 +23,12 @@ body {
     system-ui,
     sans-serif;
 }
+/* In a frame that does not scroll, the page needs its own scroll area. */
+.framed #app {
+  height: 100vh;
+  height: 100dvh;
+  overflow: auto;
+}
 button,
 input,
 select,

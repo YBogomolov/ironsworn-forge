@@ -45,6 +45,11 @@ const syncAddress = Effect.gen(function* () {
   )
 })
 
+/** A frame of another site, such as itch.io, can prevent the scroll of the page. Then `#app` scrolls instead. */
+const markFrame = Effect.sync(() => {
+  document.documentElement.classList.toggle("framed", window.self !== window.top)
+})
+
 /** The panels stay below the header, whose height changes with the width of the window. */
 const watchHeader = Effect.sync(() => {
   const header = queryRoot("header")
@@ -68,6 +73,7 @@ const main = Effect.gen(function* () {
     printDeck: (range) => run(printDeck(range)),
     readDeck: (file, use) => run(readDeck(file, use)),
   })
+  yield* markFrame
   drawPage()
   yield* watchHeader
   yield* listenToPage
