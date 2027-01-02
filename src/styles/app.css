@@ -292,13 +292,13 @@ label.f textarea {
   padding: 14px;
 }
 /* The card keeps its real size for the layout, so the enlarged card must not take part in the page flow. */
-#stage .frame {
+.frame {
   --scale: calc(var(--zoom) * var(--shrink, 1));
   position: relative;
   width: calc(var(--card-width) * var(--scale));
   height: calc(var(--card-height) * var(--scale));
 }
-#stage .zoom {
+.zoom {
   position: absolute;
   width: max-content;
   transform: scale(var(--scale));
@@ -457,6 +457,38 @@ dialog .narrow {
 #dlgI .list h3 button {
   padding: 2px 9px;
   font-weight: 400;
+}
+#dlgT .browser {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+#dlgT .shown {
+  display: none;
+}
+/* The preview of an official card needs space beside the list, and a mouse or a keyboard. */
+@media (min-width: 900px) and (min-height: 501px) and (hover: hover) {
+  #dlgT {
+    width: min(1180px, 94vw);
+  }
+  #dlgT .shown {
+    --shrink: 0.88;
+    display: block;
+    flex: none;
+    overflow: auto;
+    padding: 14px;
+    background: var(--bg);
+  }
+}
+@media (max-height: 790px) {
+  #dlgT .shown {
+    --shrink: 0.65;
+  }
+}
+@media (max-height: 610px) {
+  #dlgT .shown {
+    --shrink: 0.5;
+  }
 }
 #dlgT .list {
   display: grid;

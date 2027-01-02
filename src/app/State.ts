@@ -33,6 +33,8 @@ export interface IconDialog {
 export interface TemplateDialog {
   readonly kind: "templates"
   readonly query: string
+  /** The index of the card that the user points to. The preview shows it. */
+  readonly shown: number | null
 }
 export type Dialog = IconDialog | TemplateDialog | { readonly kind: "none" }
 

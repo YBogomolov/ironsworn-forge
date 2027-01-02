@@ -5,17 +5,15 @@ import { selectedCard } from "../app/Session.ts"
 import { type AppState, readActive } from "../app/State.ts"
 import { DEFAULT_PLACEMENT, ICON_STYLE_LABELS, isIconStyle } from "../domain/Icon.ts"
 import type { ModeId } from "../modes/Mode.ts"
-import { MODES } from "../modes/registry.ts"
 import { syncValue } from "./directives.ts"
 import { textOf } from "./dom.ts"
 import { checkbox, selectField } from "./fields.ts"
-import type { Preview } from "./preview.ts"
+import { type Preview, cardFrame } from "./preview.ts"
 import type { View } from "./View.ts"
 
 const previewView = ({ state }: View, preview: Preview<ModeId>): TemplateResult => {
-  const { size, zoom } = MODES[state.mode]
   const notice = state.notice ?? { text: preview.message, isProblem: !preview.fits && state.side === "front" }
-  return html`<div id="stage" style="--card-width:${size.width}pt;--card-height:${size.height}pt;--zoom:${zoom}"><div class="frame"><div class="zoom">${preview.element}</div></div></div>
+  return html`<div id="stage">${cardFrame(state.mode, preview.element)}</div>
     <p id="fit" role="status" class=${notice.isProblem ? "bad" : nothing}>${notice.text}</p>`
 }
 

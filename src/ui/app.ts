@@ -12,7 +12,7 @@ import { iconDialog, templateDialog } from "./dialogs.ts"
 import { clickOn, hasTouchScreen, takeFiles } from "./dom.ts"
 import { FORMS } from "./forms/index.ts"
 import { fontBarView, headerView } from "./header.ts"
-import { type Preview, createPreviewer } from "./preview.ts"
+import { type Preview, type TemplatePreviewer, createPreviewer, createTemplatePreviewer } from "./preview.ts"
 import { sidePanel } from "./sidePanel.ts"
 import type { View } from "./View.ts"
 
@@ -60,7 +60,12 @@ const fileInputs = ({ editor, run }: View, actions: AppActions): TemplateResult 
     }}>`
 }
 
-const pageView = (view: View, preview: Preview<ModeId>, actions: AppActions): TemplateResult =>
+const pageView = (
+  view: View,
+  preview: Preview<ModeId>,
+  previewTemplate: TemplatePreviewer,
+  actions: AppActions,
+): TemplateResult =>
   html`${headerView(view, {
     save: () => actions.saveDeck("all"),
     print: () => actions.printDeck("all"),
@@ -72,7 +77,7 @@ const pageView = (view: View, preview: Preview<ModeId>, actions: AppActions): Te
       save: () => actions.saveDeck("chosen"),
       print: () => actions.printDeck("chosen"),
     })}${formPanel(view, preview)}${sidePanel(view, preview)}</main>
-    ${FOOTER} ${iconDialog(view)} ${templateDialog(view)} ${fileInputs(view, actions)}
+    ${FOOTER} ${iconDialog(view)} ${templateDialog(view, previewTemplate)} ${fileInputs(view, actions)}
     <datalist id="types">${MODES[view.state.mode].types.map((type) => html`<option>${type}</option>`)}</datalist>`
 
 /** A modal dialog opens only through its method, and only when it is in the document. */
@@ -103,13 +108,14 @@ export const createPage = (
   actions: AppActions,
 ) => {
   const previewer = createPreviewer(typography)
+  const previewTemplate = createTemplatePreviewer(typography)
   let drawn: View["state"] | undefined
   return (): void => {
     const state = editor.current()
     if (state === drawn) return
     const isNewFocus = state.focus !== null && state.focus !== drawn?.focus
     drawn = state
-    render(pageView({ state, editor, run }, previewer(state), actions), root)
+    render(pageView({ state, editor, run }, previewer(state), previewTemplate, actions), root)
     document.title = `${MODES[state.mode].name} · Ironsworn Forge`
     syncDialogs(root)
     growTextAreas(root)

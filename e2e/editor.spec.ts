@@ -300,3 +300,39 @@ for (const mode of ["assets", "delve", "starforged", "sundered-isles"]) {
     await expect(cardButtons(page)).toHaveCount(1)
   })
 }
+
+test("previews the official card that the user points to", async ({ page }) => {
+  await page.goto("/#starforged")
+  const count = await cardButtons(page).count()
+  await page.getByRole("button", { name: "From official" }).click()
+  const dialog = page.getByRole("dialog", { name: "Official cards" })
+  const card = dialog.getByRole("region", { name: "Card preview" }).locator(".card")
+  const button = (name: string) => dialog.locator(".list button", { hasText: name }).first()
+  // The titles on the cards can have two lines, so the tests read the text of the abilities.
+  const first = await card.textContent()
+
+  await button("Navigator").hover()
+  await expect(card).toHaveClass(/starforged/)
+  await expect(card).not.toHaveText(first ?? "")
+  const navigator = await card.textContent()
+
+  // The preview stays while the pointer is not on a card.
+  await dialog.getByRole("searchbox").hover()
+  await expect(card).toHaveText(navigator ?? "")
+
+  await dialog.locator(".list h3", { hasText: "Sundered Isles" }).scrollIntoViewIfNeeded()
+  await dialog.locator("h3", { hasText: "Sundered Isles" }).locator("~ button").first().focus()
+  await expect(card).toHaveClass(/isles/)
+
+  await dialog.getByRole("searchbox").fill("navigator")
+  await expect(card).toHaveText(navigator ?? "")
+  await dialog.getByRole("searchbox").fill("no such card")
+  await expect(card).toHaveCount(0)
+  await dialog.getByRole("searchbox").fill("navigator")
+
+  // A preview does not change the deck.
+  await expect(cardButtons(page)).toHaveCount(count)
+  await button("Navigator").click()
+  await expect(cardButtons(page)).toHaveCount(count + 1)
+  await expect(stage(page).locator(".card")).toHaveText(navigator ?? "")
+})

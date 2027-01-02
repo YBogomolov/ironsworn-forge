@@ -92,6 +92,8 @@ export interface EditorShape {
   readonly closeDialog: Effect.Effect<void>
   readonly openTemplates: Effect.Effect<void>
   readonly searchTemplates: (query: string) => Effect.Effect<void>
+  /** Shows the preview of an official card. */
+  readonly showTemplate: (template: number) => Effect.Effect<void>
   readonly openIcons: (target: IconTarget) => Effect.Effect<void>
   /** Searches after a short pause. */
   readonly typeIconQuery: (query: string) => Effect.Effect<void>
@@ -461,8 +463,15 @@ const make = Effect.gen(function* () {
     closeDialog: update((before) =>
       before.dialog.kind === "none" ? before : { ...before, dialog: NO_DIALOG },
     ),
-    openTemplates: update((before) => ({ ...before, dialog: { kind: "templates", query: "" } })),
-    searchTemplates: (query) => update((before) => ({ ...before, dialog: { kind: "templates", query } })),
+    openTemplates: update((before) => ({ ...before, dialog: { kind: "templates", query: "", shown: null } })),
+    searchTemplates: (query) =>
+      update((before) => ({ ...before, dialog: { kind: "templates", query, shown: null } })),
+    showTemplate: (shown) =>
+      update((before) =>
+        before.dialog.kind === "templates" && before.dialog.shown !== shown
+          ? { ...before, dialog: { ...before.dialog, shown } }
+          : before,
+      ),
     openIcons: Effect.fnUntraced(function* (target: IconTarget) {
       const icons = yield* ownIcons.all
       yield* update((before) => ({

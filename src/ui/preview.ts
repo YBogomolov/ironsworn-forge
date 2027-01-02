@@ -1,4 +1,5 @@
-import type { AppState } from "../app/State.ts"
+import { type TemplateResult, html } from "lit-html"
+import { type AppState, readActive } from "../app/State.ts"
 import { selectedCard } from "../app/Session.ts"
 import type { FitOf, ModeId } from "../modes/Mode.ts"
 import { MODES } from "../modes/registry.ts"
@@ -28,16 +29,48 @@ const drawPreview = <K extends ModeId>(state: AppState, id: K, typography: Typog
   }
 }
 
-/** Keeps the last preview while nothing that it shows changes. The layout of a card needs many measurements. */
-export const createPreviewer = (typography: TypographyShape) => {
+/** Keeps the last result while the key is the same. The layout of a card needs many measurements. */
+const keepLast = <A>() => {
   let lastKey: ReadonlyArray<unknown> = []
-  let last: Preview<ModeId> | undefined
+  let last: { readonly value: A } | undefined
+  return (key: ReadonlyArray<unknown>, draw: () => A): A => {
+    if (last && key.every((part, i) => part === lastKey[i])) return last.value
+    lastKey = key
+    last = { value: draw() }
+    return last.value
+  }
+}
+
+export const createPreviewer = (typography: TypographyShape) => {
+  const keep = keepLast<Preview<ModeId>>()
   return (state: AppState): Preview<ModeId> => {
     const { deck, selected } = state.sessions[state.mode]
-    const key = [state.mode, deck, selected, state.side, state.shapes, state.fontRevision]
-    if (last && key.every((value, i) => value === lastKey[i])) return last
-    lastKey = key
-    last = drawPreview(state, state.mode, typography)
-    return last
+    return keep([state.mode, deck, selected, state.side, state.shapes, state.fontRevision], () =>
+      drawPreview(state, state.mode, typography),
+    )
   }
+}
+
+/** Draws an official card as it looks in the deck of the active mode. */
+export type TemplatePreviewer = (state: AppState, template: number) => HTMLElement | undefined
+
+export const createTemplatePreviewer = (typography: TypographyShape): TemplatePreviewer => {
+  const keep = keepLast<HTMLElement | undefined>()
+  return (state, index) => {
+    const { deck } = state.sessions[state.mode]
+    return keep([state.mode, deck, index, state.shapes, state.fontRevision], () =>
+      readActive(state, (session, mode) => {
+        const template = mode.templates[index]
+        return template
+          ? mode.render(template.card, session.deck, { typography, shapes: state.shapes }).element
+          : undefined
+      }),
+    )
+  }
+}
+
+/** Shows a drawn card at the enlargement of its mode. */
+export const cardFrame = (id: ModeId, element: HTMLElement): TemplateResult => {
+  const { size, zoom } = MODES[id]
+  return html`<div class="frame" style="--card-width:${size.width}pt;--card-height:${size.height}pt;--zoom:${zoom}"><div class="zoom">${element}</div></div>`
 }

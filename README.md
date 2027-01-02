@@ -75,6 +75,8 @@ The browser keeps one deck for each mode. Different addresses do not share decks
 
 To print or save only some cards, select their check boxes in the card list. A bar above the list shows the number of chosen cards. **Print** and **Save** in this bar use only the chosen cards. The commands in the header always use the full deck. The page forgets the choice when you reload it or open another deck.
 
+**From official** shows a list of the official cards. To see a preview of a card, point to its title. To add the card to the deck, click the title. On a phone or in a narrow window, there is no preview.
+
 Starforged and Sundered Isles use the same card data, so a deck can contain cards of both games. In each of the two modes, **From official** shows the official cards of both games. An official card keeps the design of its game. To change the design of a card, use **Design** in the card editor. To convert a deck from one style to the other, open the mode that you want, then use **Append from file**. Cards with the design of the deck get the new style.
 
 ## Check a deck from the command line

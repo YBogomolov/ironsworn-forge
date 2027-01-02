@@ -132,3 +132,43 @@ test("the page scrolls in a frame that does not scroll", async ({ page }) => {
   await page.mouse.wheel(0, 10_000)
   await expect(footer).toBeInViewport()
 })
+
+for (const mode of MODES) {
+  test(`${mode}: the preview of an official card is fully visible beside the list`, async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto(`/#${mode}`)
+    await page.getByRole("button", { name: "From official" }).click()
+    const dialog = page.getByRole("dialog", { name: "Official cards" })
+    const shown = dialog.getByRole("region", { name: "Card preview" })
+    if (isMobile) {
+      await expect(dialog.locator(".list button").first()).toBeVisible()
+      await expect(shown).toBeHidden()
+      return
+    }
+    for (const [width, height] of [
+      [1500, 1000],
+      [1500, 790],
+      [1280, 720],
+      [1024, 610],
+      [900, 510],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      await expect(shown.locator(".card")).toBeVisible()
+      const sizes = await dialog.evaluate((element) => {
+        const panel = element.querySelector(".shown")
+        const list = element.querySelector(".list")
+        if (!panel || !list) throw new Error("The dialog has no preview")
+        return {
+          cutHeight: panel.scrollHeight - panel.clientHeight,
+          cutWidth: panel.scrollWidth - panel.clientWidth,
+          hasTwoColumns: getComputedStyle(list).gridTemplateColumns.split(" ").length >= 2,
+        }
+      })
+      expect(sizes, `${width} × ${height}`).toEqual({ cutHeight: 0, cutWidth: 0, hasTwoColumns: true })
+    }
+    await page.setViewportSize({ width: 899, height: 800 })
+    await expect(shown).toBeHidden()
+  })
+}

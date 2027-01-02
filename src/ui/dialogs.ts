@@ -1,7 +1,7 @@
 import { type TemplateResult, html, nothing } from "lit-html"
 import { guard } from "lit-html/directives/guard.js"
 import { keyed } from "lit-html/directives/keyed.js"
-import { type IconDialog, readActive } from "../app/State.ts"
+import { type AppState, type IconDialog, type TemplateDialog, readActive } from "../app/State.ts"
 import { authorName } from "../domain/Icon.ts"
 import { type IndexedIcon, countTags, refOf, searchIcons, searchWords } from "../domain/iconSearch.ts"
 import { MODES } from "../modes/registry.ts"
@@ -9,6 +9,7 @@ import { artImage } from "../render/icon.ts"
 import { iconUrl } from "../services/IconLibrary.ts"
 import { syncValue } from "./directives.ts"
 import { clickOn, textOf } from "./dom.ts"
+import { type TemplatePreviewer, cardFrame } from "./preview.ts"
 import type { View } from "./View.ts"
 
 const plural = (count: number): string => `${count} ${count === 1 ? "icon" : "icons"}`
@@ -111,36 +112,53 @@ export const iconDialog = (view: View): TemplateResult => {
   }</dialog>`
 }
 
-export const templateDialog = ({ state, editor, run }: View): TemplateResult => {
-  const dialog = state.dialog.kind === "templates" ? state.dialog : null
-  const results = (query: string) =>
-    readActive(state, (_, mode) =>
-      mode.templates.flatMap(({ title, subtitle, group = "" }, i) =>
-        `${title} ${subtitle} ${group}`.toLowerCase().includes(query.toLowerCase())
-          ? [
-              {
-                group,
-                button: html`<button type="button" @click=${() => run(editor.addTemplate(i))}>${title}<span>${subtitle}</span></button>`,
-              },
-            ]
-          : [],
-      ),
-    )
-  const listView = (query: string) => {
-    const groups = [...Map.groupBy(results(query), ({ group }) => group)]
-    if (groups.length === 0) return html`<p>No card matches.</p>`
-    return groups.map(
-      ([group, cards]) =>
-        html`${group ? html`<h3>${group}</h3>` : nothing}${cards.map(({ button }) => button)}`,
-    )
+interface FoundTemplate {
+  readonly index: number
+  readonly title: string
+  readonly subtitle: string
+  readonly group: string
+}
+
+const findTemplates = (state: AppState, query: string): ReadonlyArray<FoundTemplate> =>
+  readActive(state, (_, mode) =>
+    mode.templates.flatMap(({ title, subtitle, group = "" }, index) =>
+      `${title} ${subtitle} ${group}`.toLowerCase().includes(query.toLowerCase())
+        ? [{ index, title, subtitle, group }]
+        : [],
+    ),
+  )
+
+const templateBrowser = (
+  { state, editor, run }: View,
+  { query, shown }: TemplateDialog,
+  previewTemplate: TemplatePreviewer,
+): TemplateResult => {
+  const found = findTemplates(state, query)
+  const [first] = found
+  if (!first) return html`<div class="list"><p>No card matches.</p></div>`
+  const card = previewTemplate(state, shown ?? first.index)
+  const button = ({ index, title, subtitle }: FoundTemplate) => {
+    const show = () => run(editor.showTemplate(index))
+    return html`<button type="button" @mouseenter=${show} @focus=${show} @click=${() => run(editor.addTemplate(index))}>${title}<span>${subtitle}</span></button>`
   }
+  return html`<div class="browser">
+    <div class="list">${[...Map.groupBy(found, ({ group }) => group)].map(
+      ([group, cards]) => html`${group ? html`<h3>${group}</h3>` : nothing}${cards.map(button)}`,
+    )}</div>
+    <section class="shown" aria-label="Card preview">${card ? cardFrame(state.mode, card) : nothing}</section>
+  </div>`
+}
+
+export const templateDialog = (view: View, previewTemplate: TemplatePreviewer): TemplateResult => {
+  const { state, editor, run } = view
+  const dialog = state.dialog.kind === "templates" ? state.dialog : null
   return html`<dialog id="dlgT" aria-label="Official cards" tabindex="-1" ?data-open=${dialog !== null} @close=${() => run(editor.closeDialog)}>${
     dialog
       ? html`<div class="top">
             <input type="search" autofocus aria-label="Search official cards" placeholder=${MODES[state.mode].templateHint} .value=${syncValue(dialog.query)} @input=${(event: Event) => run(editor.searchTemplates(textOf(event)))}>
             <button type="button" aria-label="Close" @click=${() => run(editor.closeDialog)}><span class="wide">Close</span><span class="narrow">×</span></button>
           </div>
-          <div class="list">${listView(dialog.query)}</div>`
+          ${templateBrowser(view, dialog, previewTemplate)}`
       : nothing
   }</dialog>`
 }
